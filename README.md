@@ -7,6 +7,8 @@ A calm review app for Chinese, made to follow the HSK levels. It opens straight 
 - **Pinyin first**, characters small underneath.
 - **Tones as strokes you can see**, following the voice, including the changes between neighbouring syllables.
 - **Listening everywhere**: normal and slow speed, a hands-free mode, and "now you say it" with your own recording, which never leaves the device.
+- **Silent mode** for when you cannot listen: one tap, nothing plays, and every question can be solved by reading.
+- **Light**: the server only hands out files, and slow speed is the same recording stretched on the device.
 - **Works offline** and installs on a phone or tablet. Progress is shared between devices through your own server.
 
 The interface and the explanations are in Spanish.
@@ -18,8 +20,22 @@ The interface and the explanations are in Spanish.
 | | Topic | |
 | --- | --- | --- |
 | 1 | 你好 | greetings, the four tones, two third tones in a row, how a syllable is built |
+| 2 | 谢谢你 | thanks and goodbyes, tone changes of 不 and 一, the neutral tone |
+| 3 | 你叫什么？ | names, questions with 什么 and 吗, nationality, ü |
+| 4 | 谁是安娜？ | who, which and whose, asking back with 呢 |
+| 5 | 几岁了？ | family, age, numbers to 99, the final -r |
+| 6 | 你会做饭吗？ | skills with 会, describing with 很, how with 怎么 |
+| 7 | 你的生日是几号？ | dates, days of the week, polite requests |
+| 8 | 你想买茶吗？ | wanting, prices, measure word 个, this and that |
+| 9 | 猫在哪儿？ | where things are, places and jobs |
+| 10 | 桌子上有书 | there is and there are, 能, linking with 和 |
+| 11 | 几点了？ | telling the time, word order of time, 两 |
+| 12 | 天气太热了 | weather, health, too much with 太…了, what will happen |
+| 13 | 你在做什么呢？ | what is going on now, phone calls, suggestions with 吧 |
+| 14 | 你买了什么？ | what already happened with 了, after with 后, all with 都 |
+| 15 | 你是怎么来的？ | details of the past with 是…的, full dates, meeting people |
 
-For now, HSK 1, topic by topic. Other levels fit in without code changes.
+The 15 topics cover the 150 words of the classic HSK 1 list (2.0). Other levels fit in without code changes.
 
 ## Run it
 

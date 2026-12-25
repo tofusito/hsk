@@ -25,7 +25,7 @@ export function Sheet({ ok, item, pic, note, why, next, label = 'Seguir' }: { ok
           <p className={`flex items-center gap-2 text-[17px] leading-11 font-semibold ${ok ? 'text-good' : 'text-bad'}`}><Icon n={ok ? 'ok' : 'close'} s={22} />{ok ? 'Bien' : 'Era esto'}</p>
           {note && <p className="mt-1 text-[16px] leading-6">{note}</p>}
         </div>
-        {item && <Listen s={{ a: item.a, b: item.b }} />}
+        {item && <Listen s={{ a: item.a }} />}
       </div>
       {item && <div className="mt-3 flex items-center justify-center gap-5">{pic && <Thing pic={item.pic} className="size-16 shrink-0" />}<div className="min-w-0 text-center"><Say item={item} size="l" /><p className="mt-1 text-[17px] leading-6 first-letter:uppercase">{item.es}</p></div></div>}
       {(why || shift) && <p className="mx-auto mt-3 max-w-[46ch] text-center text-[16px] leading-6 text-balance text-mute">{[why, shift && `Aquí ${shift}.`].filter(Boolean).join(' ')}</p>}

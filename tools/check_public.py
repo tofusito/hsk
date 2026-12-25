@@ -14,21 +14,28 @@ for f in files:
     bad += [f"{f}: looks like a secret" for _ in SECRET.findall(text[f])]
     bad += [f"{f}: address {m}" for m in MAIL.findall(text[f]) if "package-lock" not in f]
 
-# Sentences and dialogues of the private packs. Everyday greetings and single words belong to everybody.
-FREE, HAN = {"你好", "您好", "你们好"}, r"[\u4e00-\u9fff]"
+# Sentences and dialogues of the private packs. Single words and stock phrases of up to three characters belong to everybody.
+HAN = r"[\u4e00-\u9fff]"
 read = lambda f: json.load(open(f))
 packs = [f"private/pack/{n}/topic.json" for n in sorted(os.listdir("private/pack"))] if os.path.isdir("private/pack") else []
 han = lambda i: "".join(re.findall(HAN, i["t"]))
 def talks(d, items): return {tuple(han(items[l[1]]) for l in x["lines"]): x["id"] for x in d["dialogues"]}
+# characters only, joined, value by value in JSON and line by line elsewhere: {"你好": {files}}
+said, lines = {}, []
+for f, t in text.items():
+    js = f.endswith(".json")
+    for v in re.findall(r'"((?:[^"\\]|\\.)*)"', t) if js else t.split("\n"):
+        if h := "".join(re.findall(HAN, v)):
+            said.setdefault(h, set()).add(f)
+            if not js: lines.append((f, v))
 for p in packs:
     n = p.split("/")[2]; own, book = read(f"content/{n}/topic.json"), read(p)
     items = {i["id"]: i for i in own["items"]}; every = {**items, **{i["id"]: i for i in book["items"]}}
     for i in book["items"]:
-        if len(re.findall("/", i["t"])) < 2 or han(i) in FREE: continue
-        for f, t in text.items():
-            # joined, with pinyin or with punctuation in between: compare characters only, line by line and value by value
-            for v in re.findall(r'"((?:[^"\\]|\\.)*)"', t) if f.endswith(".json") else t.split("\n"):
-                if "".join(re.findall(HAN, v)) == han(i) or (not f.endswith(".json") and re.search(f"(?<!{HAN}){han(i)}(?!{HAN})", v)): bad.append(f"{f}: private sentence {han(i)}")
+        if len(re.findall("/", i["t"])) < 2 or len(han(i)) < 4: continue
+        h = han(i)
+        found = said.get(h, set()) | {f for f, v in lines if h in v and re.search(f"(?<!{HAN}){h}(?!{HAN})", v)}
+        bad += [f"{f}: private sentence {h}" for f in found]
     mine = talks(own, items)
     bad += [f"content/{n}: dialogue {mine[k]} repeats a private one" for k in talks(book, every) if k in mine]
 print("\n".join(sorted(set(bad))) or f"clean: {len(files)} files, {len(packs)} private topics compared")

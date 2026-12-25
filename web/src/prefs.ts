@@ -1,7 +1,17 @@
+/** Choices remembered on this device. */
 import { useSyncExternalStore } from 'react'
-/** Pinyin during listening: visible unless he hides it. Remembered on this device. */
-const subs = new Set<() => void>()
-const read = () => { try { return localStorage.getItem('pinyin') !== 'no' } catch { return true } }
-let show = read()
-export const usePinyin = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => show)
-export const flipPinyin = () => { show = !show; try { localStorage.setItem('pinyin', show ? 'si' : 'no') } catch { /* not remembered */ } subs.forEach(f => f()) }
+
+function pref(key: string, first: boolean) {
+  const subs = new Set<() => void>()
+  let on = first
+  try { on = (localStorage.getItem(key) ?? (first ? 'si' : 'no')) !== 'no' } catch { /* private window */ }
+  return {
+    get: () => on,
+    use: () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => on),
+    flip: () => { on = !on; try { localStorage.setItem(key, on ? 'si' : 'no') } catch { /* not remembered */ } subs.forEach(f => f()) },
+  }
+}
+/** Pinyin during listening: visible unless he hides it. */
+export const { use: usePinyin, flip: flipPinyin } = pref('pinyin', true)
+/** Without sound nothing plays and every exercise can be solved by reading. */
+export const { get: isMute, use: useMute, flip: flipMute } = pref('mute', false)

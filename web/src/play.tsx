@@ -1,9 +1,9 @@
 /** The four kinds of exercise. Each one says once if it went well; the round decides what follows. */
 import { motion, useReducedMotion } from 'motion/react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon, Thing } from './art'
-import { load, play, playFile, stop, usePlaying } from './audio'
-import { flipPinyin, usePinyin } from './prefs'
+import { load, play, playFile, slow, stop, usePlaying } from './audio'
+import { flipMute, flipPinyin, isMute, useMute, usePinyin } from './prefs'
 import { canRecord, useRecorder } from './record'
 import type { Ex, Opt, Sound } from './round'
 import { Han, Listen, Say, Tones } from './say'
@@ -14,16 +14,17 @@ export type Done = (ok: boolean, note?: string) => void
 type Of<K extends Ex['kind']> = Extract<Ex, { kind: K }>
 
 /** One thing per screen: a quiet instruction, what matters in the middle, the answer within reach of the thumb. */
-export function Screen({ title, main, mid, children }: { title: string; main?: boolean; mid?: ReactNode; children: ReactNode }) {
+export function Screen({ title, main, mid, long, children }: { title: string; main?: boolean; mid?: ReactNode; long?: boolean; children: ReactNode }) {
   const h = <h1 tabIndex={-1} className={`text-center outline-none ${main ? 'text-[26px] leading-[33px]' : 'font-sans! text-[16px] leading-6 font-medium! tracking-normal! text-mute'}`}>{title}</h1>
   return <>
     {mid && h}
-    <div className="flex flex-1 flex-col items-center justify-center gap-5 py-6">{mid || h}</div>
+    {long ? mid : <div className="flex flex-1 flex-col items-center justify-center gap-5 py-6">{mid || h}</div>}
     <div>{children}</div>
   </>
 }
 const Ask = ({ es, hint }: { es?: string; hint?: string }) => es ? <div className="text-center"><p className="font-title text-[29px] leading-9 font-semibold text-balance first-letter:uppercase">{es}</p>{hint && <p className="mt-1 text-[16px] leading-6 text-mute">{hint}</p>}</div> : null
 const Eye = () => { const on = usePinyin(); return <button type="button" onClick={flipPinyin} aria-pressed={!on} aria-label={on ? 'Ocultar pinyin' : 'Ver pinyin'} className="round size-11 text-mute"><Icon n={on ? 'eye' : 'eyeoff'} s={22} /></button> }
+export const Mute = ({ flip = () => { stop(); flipMute() } }: { flip?: () => void }) => { const on = useMute(); return <button type="button" onClick={flip} aria-pressed={on} aria-label="Sin sonido" className="round size-11"><Icon n={on ? 'mute' : 'sound'} s={25} /></button> }
 const fit = (i: Item) => { const n = tonesOf(i).length; return n < 4 ? 'xl' : n < 8 ? 'l' : 'm' }
 
 /** Sound of the exercise with its strokes. `bare` keeps the tone secret because it is the question. */
@@ -37,28 +38,45 @@ function Prompt({ s, bare, answered, eye }: { s: Sound; bare?: string; answered:
   </>
 }
 
-export function Lines({ d, items }: { d: Dialogue; items: Item[] }) {
-  const p = usePlaying()
-  return <ol className="space-y-2">{d.lines.map(([who, id], n) => {
-    const i = items.find(x => x.id === id)!, on = p === i.a || p === i.b
-    return <li key={n} className={`flex items-center gap-2 rounded-2xl px-2.5 py-2 transition-colors duration-200 ${on ? 'bg-white' : ''}`}>
-      <span className="w-5 shrink-0 text-[15px] text-mute">{who}</span>
-      <span className="min-w-0 flex-1"><Say item={i} className="!justify-start" /></span><Listen s={i} />
-    </li>
-  })}</ol>
+/** The whole width for the text: a tap on a line plays it, and the page follows the voice. */
+function Line({ who, i }: { who: string; i: Item }) {
+  const p = usePlaying(), mute = useMute(), calm = useReducedMotion(), ref = useRef<HTMLLIElement>(null), on = p === i.a || p === slow(i.a)
+  useEffect(() => { if (on) ref.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }) }, [on, calm])
+  return <li ref={ref} className="scroll-my-6"><button type="button" disabled={mute} onClick={() => on ? stop() : void playFile(i.a)} className={`flex w-full items-center gap-2 rounded-2xl px-2.5 py-2 text-left transition-colors duration-200 ${on ? 'bg-white' : ''}`}>
+    <span className="w-4 shrink-0 text-[15px] text-mute">{who}</span><Say item={i} size="s" className="min-w-0 flex-1 !justify-start" />
+  </button></li>
 }
-export async function playLines(d: Dialogue, items: Item[], slow = false) {
-  for (const [, id] of d.lines) {
-    const i = items.find(x => x.id === id)!
-    if (!await playFile(slow ? i.b : i.a)) return
-    await new Promise(r => setTimeout(r, 350))
+export const Lines = ({ d, items }: { d: Dialogue; items: Item[] }) => <ol className="space-y-1">{d.lines.map(([who, id], n) => <Line key={n} who={who} i={items.find(x => x.id === id)!} />)}</ol>
+
+/** Plays the whole dialogue, normal or slow. */
+export function PlayAll({ d, items, auto }: { d: Dialogue; items: Item[]; auto?: boolean }) {
+  const [mode, setMode] = useState<'' | 'normal' | 'slow'>(''), turn = useRef(0), mute = useMute()
+  const run = async (m: 'normal' | 'slow') => {
+    const mine = ++turn.current
+    setMode(m)
+    for (const [, id] of d.lines) {
+      if (!await playFile(items.find(x => x.id === id)!.a, m === 'slow') || mine !== turn.current) break
+      await new Promise(r => setTimeout(r, 350))
+      if (mine !== turn.current) return
+    }
+    if (mine === turn.current) setMode('')
   }
+  const halt = () => { turn.current++; setMode(''); stop() }
+  useEffect(() => {
+    const id = auto && !isMute() ? setTimeout(() => void run('normal'), 380) : undefined
+    return () => { clearTimeout(id); turn.current++; stop() }
+  }, [])
+  if (mute) return null
+  return <span className="inline-flex shrink-0 items-center gap-1">
+    <button type="button" aria-label={mode === 'normal' ? 'Parar' : `Escuchar ${d.title} entero`} className="round size-12 bg-ink text-white" onClick={() => mode === 'normal' ? halt() : void run('normal')}><Icon n={mode === 'normal' ? 'pause' : 'play'} /></button>
+    <button type="button" aria-label={mode === 'slow' ? 'Parar' : `Escuchar ${d.title} lento`} className={`press h-11 rounded-full px-3 text-[15px] ${mode === 'slow' ? 'font-semibold text-ink' : 'text-mute'}`} onClick={() => mode === 'slow' ? halt() : void run('slow')}>Lento</button>
+  </span>
 }
 
 const say = (o: Opt) => o.text ?? o.es ?? (o.w ? o.w.map(w => w.p).join(' ') : '')
-function OptBody({ o, strokes }: { o: Opt; strokes: boolean }) {
+function OptBody({ o, strokes, tight }: { o: Opt; strokes: boolean; tight: boolean }) {
   if (o.tones) return <span className="flex flex-col items-center gap-1"><Tones t={o.tones} w={o.tones.length > 3 ? 28 : o.tones.length > 1 ? 36 : 44} />{o.text && <span className="text-[16px]">{o.text}</span>}</span>
-  if (o.w) return <span className="flex flex-wrap items-end gap-x-3 gap-y-1">{o.w.map((w, i) => <Han key={i} w={w} before={o.w![i - 1]?.t.at(-1)} strokes={strokes} />)}</span>
+  if (o.w) return <span className={`flex flex-wrap items-end ${tight ? 'gap-x-2.5' : 'gap-x-3 gap-y-1'}`}>{o.w.map((w, i) => <Han key={i} w={w} size={tight ? 's' : 'm'} before={o.w![i - 1]?.t.at(-1)} strokes={strokes} />)}</span>
   return <span className="block"><span className="block text-[18px] leading-6">{o.es ? <span className="inline-block first-letter:uppercase">{o.es}</span> : o.text}</span>{o.hint && <span className="block text-[15px] leading-5 text-mute">{o.hint}</span>}</span>
 }
 
@@ -66,23 +84,30 @@ export function Choose({ e, done, answered }: { e: Of<'choose'>; done: Done; ans
   const [pick, setPick] = useState<number>()
   const items = topics.find(t => t.id === e.topic)!.items
   const grid = e.opts.every(o => o.tones || (o.w && o.w.length === 1) || (o.text && o.text.length < 6))
+  // sentences that would push the last answer off a phone go smaller
+  const tight = e.opts.reduce((n, o) => n + (o.w?.reduce((a, w) => a + w.t.length, 0) ?? 0), 0) > 20
   const cols = !grid ? '' : e.type === 'melody' || e.opts.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
   const choose = (i: number) => { setPick(i); done(i === e.right, i === e.right ? undefined : e.answer ? undefined : say(e.opts[e.right]!)) }
-  return <Screen title={e.title} main={e.type === 'quiz' || e.type === 'dialog'} mid={e.type !== 'quiz' && <>
+  const d = e.dialogue
+  return <Screen title={e.title} main={e.type === 'quiz' || !!d} long={!!d} mid={d ? <>
+    <div className="long"><div className="my-auto"><Lines d={d} items={items} /></div></div>
+    <div className="flex justify-center pb-3"><PlayAll d={d} items={items} auto /></div>
+  </> : e.type !== 'quiz' && <>
     {e.gap ? <><Ask es={e.es} /><Say item={e.gap.item} size="l" hole={e.gap.hole} fill={answered ? e.opts[e.right]!.w![0] : undefined} /></> : <Ask es={e.es} hint={e.hint} />}
     {e.sound && <Prompt s={e.sound} bare={e.bare} answered={answered} eye={e.type === 'hear' || e.type === 'reply'} />}
-    {e.dialogue && <div className="w-full"><Lines d={e.dialogue} items={items} /></div>}
+    {e.read && <Say item={e.read} size={fit(e.read)} />}
+    {e.bare && !e.sound && <span className="text-[36px] font-semibold">{e.bare}</span>}
   </>}>
     <div className={`grid gap-2 ${cols}`}>
       {e.opts.map((o, i) => <button key={i} type="button" disabled={answered} onClick={() => choose(i)}
-        className={`opt ${grid ? '!px-2 text-center [&>span]:justify-center' : ''} ${!answered ? '' : i === e.right ? 'shadow-[inset_0_0_0_2px_var(--color-good)]!' : i === pick ? 'shadow-[inset_0_0_0_2px_var(--color-bad)]!' : 'opacity-45'}`}><OptBody o={o} strokes={e.type !== 'gap'} /></button>)}
+        className={`opt ${grid ? '!px-2 text-center [&>span]:justify-center' : tight ? '!px-4 !py-2' : ''} ${!answered ? '' : i === e.right ? 'shadow-[inset_0_0_0_2px_var(--color-good)]!' : i === pick ? 'shadow-[inset_0_0_0_2px_var(--color-bad)]!' : 'opacity-45'}`}><OptBody o={o} strokes={e.type !== 'gap'} tight={tight} /></button>)}
     </div>
   </Screen>
 }
 
 export function Scene({ e, done, answered }: { e: Of<'scene'>; done: Done; answered: boolean }) {
   const [pick, setPick] = useState<number>()
-  return <Screen title={e.title} mid={<Prompt s={e.sound} answered={answered} eye />}>
+  return <Screen title={e.title} mid={e.sound ? <Prompt s={e.sound} answered={answered} eye /> : <Say item={e.read!} size={fit(e.read!)} />}>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{e.things.map((t, i) => <button key={t.id} type="button" disabled={answered} aria-label={t.es} onClick={() => { setPick(i); done(i === e.right) }}
       className={`opt thing relative grid h-[min(17dvh,132px)] place-items-center ${!answered ? '' : i === e.right ? 'shadow-[inset_0_0_0_2px_var(--color-good)]!' : i === pick ? 'shadow-[inset_0_0_0_2px_var(--color-bad)]!' : 'opacity-40'}`}>
       <Thing pic={t.pic} className="size-[min(9dvh,68px)]" />
@@ -131,10 +156,10 @@ export function Speak({ e, done }: { e: Of<'speak'>; done: Done }) {
 /** Fetch the files early and speak as soon as the exercise is on the table. */
 export function useOpening(e: Ex) {
   useEffect(() => {
-    const t = topics.find(x => x.id === e.topic)!
+    if (isMute()) return
     const s = 'sound' in e ? e.sound : undefined
-    for (const f of [s?.a, s?.b, e.answer?.a]) if (f) load(f).catch(() => {})
-    const id = setTimeout(() => { if (s && e.kind !== 'speak') void playFile(s.a); else if (e.kind === 'choose' && e.dialogue) void playLines(e.dialogue, t.items) }, 380)
+    for (const f of [s?.a, e.answer?.a]) if (f) load(f).catch(() => {})
+    const id = setTimeout(() => { if (s && e.kind !== 'speak') void playFile(s.a) }, 380)
     return () => { clearTimeout(id); stop() }
   }, [e])
 }

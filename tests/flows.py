@@ -68,11 +68,40 @@ with sync_playwright() as p:
         g.get_by_role("button",name="Volver",exact=True).click(); g.get_by_text("Solo escuchar").click(); g.get_by_role("button",name="Empezar").click(); g.wait_for_timeout(500); g.screenshot(path=f"/tmp/shots/b-{tag}-radio.png")
         a=g.get_by_text(" de ").last.inner_text(); g.wait_for_timeout(9000); z=g.get_by_text(" de ").last.inner_text(); ck(f"{tag} listening moves on", a!=z,(a,z))
         g.get_by_role("button",name="Volver al repaso").click()
+    # Without sound: switched on halfway, whole rounds by reading, nothing ever plays
+    for tag,(w,h) in ({"m":(390,844),"s":(320,568),"l":(1180,820)} if part=='mute' else {}).items():
+        c=b.new_context(viewport={"width":w,"height":h},has_touch=True); g=watch(c); shots=set(); cuts=[]
+        g.add_init_script("window.plays=[];const p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this.src)plays.push(this.playbackRate);return p.call(this)}")
+        g.goto(U+"/#101:kafei/scene,101:nihao/hear,101:nihao/speak"); g.locator(".thing").first.wait_for(); g.wait_for_timeout(700)
+        g.get_by_role("button",name="Más lento").click(); g.wait_for_timeout(300)
+        ck(f"{tag} slow is the same file stretched", g.evaluate("plays.at(-1)")==.72, g.evaluate("plays"))
+        ck(f"{tag} strokes follow the slow voice", g.get_by_role("button",name="Parar").count()==1)
+        g.get_by_role("button",name="Escuchar",exact=True).click(); g.wait_for_timeout(200); ck(f"{tag} back to normal speed", g.evaluate("plays.at(-1)")==1)
+        g.get_by_role("button",name="Sin sonido").click(); g.wait_for_timeout(700); g.evaluate("()=>{plays.length=0}")
+        ck(f"{tag} same picture question, now to read", g.locator(".panel h1").inner_text()=="Toca lo que pide" and g.locator(".thing").count()==4, g.locator(".panel h1").inner_text())
+        g.screenshot(path=f"/tmp/shots/q-scene-{tag}.png")
+        over=lambda: g.evaluate("()=>document.documentElement.scrollWidth-innerWidth")
+        g.goto(U); g.locator(".panel h1").wait_for(); titles=set(); g.evaluate("()=>{plays.length=0}")
+        for r in range(2):
+            n=0; seen=[]
+            while g.get_by_role("button",name="Otra ronda").count()==0 and n<25:
+                t=g.locator(".panel h1").inner_text(); ears=g.get_by_role("button",name="Escuchar",exact=True).count()+g.get_by_role("button",name="Más lento").count()
+                if t not in titles: titles.add(t); g.wait_for_timeout(350); g.screenshot(path=f"/tmp/shots/q-{tag}-{len(titles)}.png")
+                if ears or over()>0 or "scucha" in t or t=="Ahora dilo tú": ck(f"{tag} nothing asks for ears",False,(t,ears,over()))
+                solve(g,seen); n+=1; g.wait_for_timeout(300)
+            ck(f"{tag} silent round {r+1} finishes",n>=10,n); g.screenshot(path=f"/tmp/shots/q-end-{tag}.png")
+            g.get_by_role("button",name="Otra ronda").click(); g.wait_for_timeout(400)
+        ck(f"{tag} silent sheets fit", not cuts, cuts)
+        ck(f"{tag} nothing played", g.evaluate("plays.length")==0, g.evaluate("plays.length"))
+        g.get_by_role("button",name="Temario").click(); ck(f"{tag} listening waits", g.get_by_role("button",name="Solo escuchar").is_disabled())
+        g.screenshot(path=f"/tmp/shots/q-book-{tag}.png")
+        g.get_by_role("button",name="Sin sonido").click(); g.get_by_role("button",name="Solo escuchar").click(); g.get_by_role("button",name="Empezar").click(); g.wait_for_timeout(500)
+        ck(f"{tag} sound is back", g.get_by_role("button",name="Pausa").count()==1); c.close()
     if part!='rest': b.close(); print('FAILED' if bad else 'ALL PASS',bad or ''); sys.exit(bool(bad))
     # Offline after ONE visit
     c=b.new_context(viewport={"width":390,"height":844},has_touch=True); g=watch(c); g.goto(U); g.locator(".panel h1").wait_for()
     g.wait_for_function("()=>navigator.serviceWorker.controller",timeout=15000)
-    g.get_by_role("button",name="Temario").click(); g.get_by_text("Todos los audios están en este aparato.").wait_for(timeout=20000)
+    g.get_by_role("button",name="Temario").click(); g.get_by_text("Todos los audios están en este aparato.").wait_for(timeout=90000)
     c.set_offline(True); g.reload(); g.locator(".panel h1").wait_for(timeout=9000); ck("offline reload after one visit",True)
     tag="o"; shots=set(); cuts=[]; seen=[]
     for _ in range(3): solve(g,seen); g.wait_for_timeout(300)

@@ -2,10 +2,11 @@
 
 build_content.py 101 102                     the public topics in content/
 build_content.py --pack private/pack 101    a private overlay on top of the public topic
-build_content.py --redo nihao,mao 101      record those items again"""
+build_content.py --redo nihao,mao 101      record those items again
+build_content.py --check 101                only look for mistakes, with no audio (public topic and overlay)"""
 import argparse, os, sys, json, re, hashlib, subprocess, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pinyin import plain, split, spoken
+from pinyin import chunks, curled, plain, split, spoken
 from voz import ROOT          # also makes the voice libraries importable
 import numpy as np
 BASE, HUMAN = ROOT + "/content", ROOT + "/cache/human/"
@@ -22,7 +23,7 @@ def tokens(t):
         if x in PUNCT: out.append(x); continue
         h, p = x.split("/")
         s = split(p)
-        if len(s) != len(h): err.append(f"{x}: {len(h)} characters, {len(s)} syllables")
+        if not chunks(h, s): err.append(f"{x}: {len(h)} characters, {len(s)} syllables")
         out.append({"h": h, "p": p, "s": s})
     return out
 
@@ -32,7 +33,7 @@ def tones(toks):
     chars, base, br = "", [], []
     for x in toks:
         if isinstance(x, str): br.append(len(chars)); continue
-        chars += x["h"]; base += [plain(s)[1] for s in x["s"]]
+        chars += "".join(c[0] for c in chunks(x["h"], x["s"])); base += [plain(s)[1] for s in x["s"]]
     sp = spoken(chars, base, br)
     n = len(sp)
     shown = [6 if t == 3 and i + 1 < n and i + 1 not in br else t for i, t in enumerate(sp)]
@@ -57,12 +58,6 @@ def clean(a):
     a *= min(.11 / r, .93 / np.abs(a).max())
     f = int(.012 * SR); a[:f] *= np.linspace(0, 1, f); a[-f * 3:] *= np.linspace(1, 0, f * 3)
     return a
-
-
-def slower(a, k=.72):
-    b = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={k}", "-f", "f32le", "-"],
-                       input=a.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
-    return np.frombuffer(b, np.float32).copy()
 
 
 def end(a):
@@ -100,7 +95,14 @@ def sound(txt):
 
 
 def heard_ok(heard, hz, want):
+    if any(map(curled, want)): return heard == hz or [s for s, _ in sound(heard) if s != "er"] == [s[:-1] if curled(s) else s for s in want]
     return heard == hz or [s for s, _ in sound(heard)] == want
+
+
+def starts(heard, want):
+    """The recogniser writes the -r ending as one more character, which starts no syllable."""
+    txt, at = heard
+    return [x for c, x in zip(txt, at) if c != "儿" or not any(map(curled, want))]
 
 
 def marks(at, n, dur):
@@ -109,7 +111,7 @@ def marks(at, n, dur):
     return [round(.03 + i * (dur - .1) / n, 2) for i in range(n)]
 
 
-KEYS = {"id", "t", "py", "es", "hint", "g", "pg", "ex", "img", "hz", "syl", "note", "v", "ok"}
+KEYS = {"id", "t", "py", "es", "hint", "g", "pg", "ex", "img", "hz", "syl", "note", "v", "ok", "syn"}
 
 
 def picture(name):
@@ -124,24 +126,26 @@ def read(f):
     return json.load(open(f)) if os.path.exists(f) else {}
 
 
-def build(pack, n, redo=()):
+def build(pack, n, redo=(), check=False):
     """An overlay pack may lean on everything the public topic already teaches."""
-    from voz import Voice
+    if not check: from voz import Voice
     D, over = f"{pack}/{n}/", pack != BASE
-    src, base = json.load(open(D + "topic.json")), read(f"{BASE}/{n}/data.json") if over else {}
+    src, base = json.load(open(D + "topic.json")), {} if not over else build(BASE, n, check=True) if check else read(f"{BASE}/{n}/data.json")
     if over and not base: sys.exit(f"build the public topic {n} first")
-    keep = {i["id"]: i for i in read(D + "data.json").get("items", [])}
+    done = f"{ROOT}/cache/{'over' if over else 'open'}-{n}.jsonl"  # what an interrupted run had recorded
+    keep = {i["id"]: i for i in read(D + "data.json").get("items", []) + ([json.loads(l) for l in open(done)] if os.path.exists(done) else [])}
     known = {i["id"]: i for i in base.get("items", [])}
     seen = set(base.get("words", []))
     for p in {BASE, pack}:
-        for f in glob.glob(p + "/[0-9][0-9][0-9]/data.json"):
-            if f.split("/")[-2] < n: seen |= set(read(f)["words"])
+        for f in glob.glob(p + "/[0-9][0-9][0-9]/topic.json"):
+            if f.split("/")[-2] < n: seen |= {x.split("/")[0] for i in read(f)["items"] for x in i["t"].split() if "/" in x}
     voice, notes, items, ids = None, [], [], set(known)
     texts, words = {i["zh"]: i["id"] for i in known.values() if "same" not in i}, set()
     groups = {**base.get("groups", {}), **src["groups"]}
     for it in src["items"]:
         for k in set(it) - KEYS: err.append(f"{it['id']}: unknown field {k}")
-        w = tokens(it["t"]); tones(w)
+        try: w = tokens(it["t"]); tones(w)
+        except Exception as x: err.append(f"{it['id']}: {x}"); continue
         ws = [x for x in w if not isinstance(x, str)]
         if it["id"] in ids: err.append(f"{it['id']}: repeated id")
         ids.add(it["id"])
@@ -159,39 +163,38 @@ def build(pack, n, redo=()):
         if "py" in it and re.sub(r"[\s！!?.,]", "", it["py"]).lower() != "".join(x["p"] for x in ws).lower(): err.append(f"{it['id']}: py differs")
         rec["w"] = [x if isinstance(x, str) else {k: x[k] for k in "hpst"} for x in w]
         rec["py"], rec["zh"] = it.get("py") or " ".join(x["p"] for x in ws), hz
-        if hz in texts: rec["same"] = texts[hz]
+        if hz in texts and not it.get("syn"): rec["same"] = texts[hz]
         else: texts[hz] = it["id"]
         for o in it.get("ok", []):
             if not o or o == hz: err.append(f"{it['id']}: useless alternative {o!r}")
         rec["ok"] = it.get("ok", [])
-        rec["k"] = key = hashlib.sha1(json.dumps([it["t"], it.get("v"), it.get("syl")]).encode()).hexdigest()[:10]
+        rec["k"] = key = hashlib.sha1(json.dumps([it["t"], it.get("v"), it.get("syl")] + ([1] if it.get("syn") else [])).encode()).hexdigest()[:10]
+        if check: items.append(rec); continue
+        # a person when there is a recording: of the word, or of its only syllable. "syn": the word recording has another reading (上 shàng for shang)
+        single, loose = HUMAN + f"word/{hz}.mp3", HUMAN + f"syl/{want[0].replace('ü', 'v')}{plain(syl[0])[1]}.mp3"
+        if it.get("syl") or len(syl) == 1 and (it.get("syn") or not os.path.exists(single)): single = loose
+        human = len(ws) == 1 and w == ws and os.path.exists(single) and not (it.get("syn") and single != loose)
         o = keep.get(it["id"])
-        if o and o.get("k") == key and it["id"] not in redo and all(os.path.exists(f"{pack}/{o[x]}") for x in ("a", "b")):
-            rec.update({k: o[k] for k in ("a", "b", "m", "n", "src")}); items.append(rec); continue
+        if o and o.get("k") == key and it["id"] not in redo and (o["src"] == "human") == human and os.path.exists(f"{pack}/{o['a']}"):
+            rec.update({k: o[k] for k in ("a", "m", "src")}); items.append(rec); continue
         voice = voice or Voice()
-        single = HUMAN + f"word/{hz}.mp3"
-        if it.get("syl"): single = HUMAN + f"syl/{want[0].replace('ü', 'v')}{plain(syl[0])[1]}.mp3"
-        if len(ws) == 1 and w == ws and os.path.exists(single):
-            a = clean(load(single)); b = clean(slower(a)); rec["src"] = "human"
-            ha, hb = voice.hear(a, SR), voice.hear(b, SR)
+        if human:
+            a = clean(load(single)); rec["src"] = "human"
+            ha = voice.hear(a, SR)
         else:
             best = None
-            for sid in (M if it.get("v") == "m" else F):
+            for sid, pace in ((v, p) for p in (.92, 1, .85) for v in (M if it.get("v") == "m" else F)):
                 tail = [] if isinstance(seq[-1], str) else ["。"]
-                # the voice adds stray sounds when asked to speak slowly, so the slow file is a stretched copy
-                x, sr = voice.say(seq + tail, sid, .92); assert sr == SR
-                x = clean(x); y = clean(slower(x))
-                r = [(x, voice.hear(x, SR)), (y, voice.hear(y, SR))]
-                bad = sum(not heard_ok(h[0], hz, want) for _, h in r)
-                if best is None or bad < best[0]: best = (bad, sid, r)
-                if not bad: break
-            (a, ha), (b, hb) = best[2]; rec["src"] = f"k{best[1]}"
-        for tag, h in (("", ha), (" slow", hb)):
-            if not heard_ok(h[0], hz, want): notes.append(f"{it['id']}{tag} [{rec['src']}] {hz} heard as {h[0]!r}")
-        rec["a"] = store(a, pack, f"{n}/audio/{it['id']}"); rec["b"] = store(b, pack, f"{n}/audio/{it['id']}.s")
-        rec["m"] = marks(ha[1], len(syl), end(a)) + [end(a)]
-        rec["n"] = marks(hb[1], len(syl), end(b)) + [end(b)]
+                x, sr = voice.say(seq + tail, sid, pace); assert sr == SR
+                x = clean(x); h = voice.hear(x, SR); good = heard_ok(h[0], hz, want)
+                if best is None or good: best = (sid, x, h)
+                if good: break
+            sid, a, ha = best; rec["src"] = f"k{sid}"
+        if not heard_ok(ha[0], hz, want): notes.append(f"{it['id']} [{rec['src']}] {hz} heard as {ha[0]!r}")
+        rec["a"] = store(a, pack, f"{n}/audio/{it['id']}")
+        rec["m"] = marks(starts(ha, want), len(syl), end(a)) + [end(a)]
         items.append(rec)
+        with open(done, "a") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     by = {**known, **{i["id"]: i for i in items}}
 
     # loose syllables: the tone drills, the sound table and the "which one" exercises
@@ -201,11 +204,11 @@ def build(pack, n, redo=()):
     need |= {e["syl"] for e in src["exercises"] if e["k"] == "hear"}
     syls = {}
     for s in sorted(need):
-        f, g = (glob.glob(f"{pack}/syl/{s}{x}.????????.mp3") for x in ("", ".s"))
-        if f and g: syls[s] = [os.path.relpath(f[0], pack), os.path.relpath(g[0], pack)]; continue
+        f = glob.glob(f"{pack}/syl/{s}.????????.mp3")
+        if f: syls[s] = os.path.relpath(f[0], pack); continue
         if not os.path.exists(HUMAN + f"syl/{s}.mp3"): err.append(f"syllable {s}: no recording"); continue
-        a = clean(load(HUMAN + f"syl/{s}.mp3"))
-        syls[s] = [store(a, pack, f"syl/{s}"), store(clean(slower(a)), pack, f"syl/{s}.s")]
+        if check: continue
+        syls[s] = store(clean(load(HUMAN + f"syl/{s}.mp3")), pack, f"syl/{s}")
 
     # references
     def ref(i, where):
@@ -226,6 +229,7 @@ def build(pack, n, redo=()):
             ref(e["ask"], w)
             if e["ask"] not in by: continue
             hole = [x for x in by[e["ask"]]["w"] if not isinstance(x, str)][e["hole"]]
+            if any(len(tokens(o)) != 1 for o in e["opts"]): err.append(w + ": an option is one word")
             os_ = [tokens(o)[0] for o in e["opts"]]
             for o in os_: tones([o]); o.pop("_v")
             right = [i for i, o in enumerate(os_) if o["h"] == hole["h"]]
@@ -242,11 +246,13 @@ def build(pack, n, redo=()):
     if err: print("ERRORS\n" + "\n".join(err)); sys.exit(1)
     out = {k: src[k] for k in ("id", "tag", "dialogues", "notes", "groups") if k in src}
     if "title" in src:
-        t = tokens(src["title"]["t"]); tones(t); [x.pop("_v") for x in t]
+        t = tokens(src["title"]["t"]); tones(t); [x.pop("_v") for x in t if not isinstance(x, str)]
         out["title"] = {"w": t, "es": src["title"]["es"]}
     out.update(items=items, exercises=ex, syls=syls, tones_syl=src.get("tones_syl", []), words=sorted(words))
+    if check: return out
     json.dump(out, open(D + "data.json", "w"), ensure_ascii=False, separators=(",", ":"))
-    used = {i[x] for i in items for x in ("a", "b")}
+    if os.path.exists(done): os.remove(done)
+    used = {i["a"] for i in items}
     for f in glob.glob(D + "audio/*.mp3"):
         if os.path.relpath(f, pack) not in used: os.remove(f)
     size = sum(os.path.getsize(f) for f in glob.glob(pack + "/**/*.mp3", recursive=True))
@@ -257,6 +263,10 @@ def build(pack, n, redo=()):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__)
-    a.add_argument("topics", nargs="+"); a.add_argument("--pack", default=BASE); a.add_argument("--redo", default="")
+    a.add_argument("topics", nargs="+"); a.add_argument("--pack", default=BASE); a.add_argument("--redo", default=""); a.add_argument("--check", action="store_true")
     a = a.parse_args()
-    for n in a.topics: build(os.path.abspath(a.pack), n, a.redo.split(","))
+    for n in a.topics:
+        if a.check:
+            mine = ROOT + "/private/pack"
+            build(mine if os.path.exists(f"{mine}/{n}") else BASE, n, check=True); print(n, "ok")
+        else: build(os.path.abspath(a.pack), n, a.redo.split(","))

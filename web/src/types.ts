@@ -8,8 +8,8 @@ export type Item = {
   /** where it comes from, when it is not part of the public pack */
   tag?: string
   w: Piece[]; py: string; zh: string; same?: string; ok: string[]
-  /** audio files, normal and slow, with the start of every syllable plus the end */
-  a: string; b: string; m: number[]; n: number[]
+  /** the recording, and the start of every syllable in it plus the end */
+  a: string; m: number[]
 }
 export type Block = {
   p?: string; ex?: string[]; tones?: string[]; say?: string[]; sounds?: [string, string][]; table?: { head: string[]; rows: string[][] }
@@ -26,7 +26,7 @@ export type Topic = {
   id: string; title: { w: Piece[]; es: string }
   items: Item[]; notes: Note[]; dialogues: Dialogue[]; exercises: Authored[]
   groups: Record<string, [string, number]>
-  syls: Record<string, [string, string]>; tones_syl: string[]; words: string[]
+  syls: Record<string, string>; tones_syl: string[]; words: string[]
 }
 /** One topic can come in parts: the public pack first, then private overlays with a `tag`. */
 export type Part = Partial<Topic> & { id: string; tag?: string }

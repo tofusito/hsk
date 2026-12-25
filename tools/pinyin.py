@@ -39,7 +39,24 @@ def parts(syl):
     return ini, fin
 
 
+def curled(syl):
+    """nar, dianr: a syllable with the -r ending (儿 adds no syllable of its own)."""
+    p = plain(syl)[0]
+    return len(p) > 2 and p.endswith("r") and valid(p[:-1])
+
+
+def chunks(chars, syls):
+    """Characters of a word, one entry per syllable: 一点儿 -> 一, 点儿."""
+    out, i = [], 0
+    for s in syls:
+        k = 2 if curled(s) and chars[i + 1:i + 2] == "儿" else 1
+        out.append(chars[i:i + k]); i += k
+    return out if i == len(chars) and all(out) else []
+
+
 def valid(syl):
+    if syl != "er" and syl.endswith("r"):
+        return valid(syl[:-1])
     ini, fin = parts(syl)
     return fin in PH and (ini != "" or syl in WHOLE or fin[0] in "aoe")
 
@@ -79,12 +96,12 @@ def spoken(chars, tones, breaks=()):
     t = list(tones)
     n = len(t)
     for i, ch in enumerate(chars):
-        nxt = t[i + 1] if i + 1 < n and i + 1 not in breaks else None
-        if ch == "不" and tones[i] == 4 and nxt == 4:
-            t[i] = 2
-        # 一 is written with its base tone (yī); numerals and dates are marked in the source with '='
-        if ch == "一" and tones[i] == 1 and nxt:
-            t[i] = 2 if nxt == 4 or (nxt == 5 and chars[i + 1] == "个") else 4
+        # 不 and 一 are written as they sound (bú kèqi, yí ge, yìqǐ), the way textbooks print them
+        nxt = tones[i + 1] if i + 1 < n and i + 1 not in breaks else None
+        if n > 1 and ch == "不" and tones[i] in (2, 4) and (tones[i] == 2) != (nxt == 4):
+            raise ValueError(f"不 in {''.join(chars)}: bú before a fourth tone, bù elsewhere")
+        if n > 1 and ch == "一" and (tones[i] == 2 and nxt not in (4, 5) or tones[i] == 4 and nxt not in (1, 2, 3)):
+            raise ValueError(f"一 in {''.join(chars)}: yí before a fourth tone or ge, yì before the others")
     # third tones: pairs from the left inside each group
     i = 0
     while i < n - 1:
@@ -95,6 +112,8 @@ def spoken(chars, tones, breaks=()):
 
 
 def phonemes(syl):
+    if curled(syl):
+        return phonemes(syl[:-1]) + ["R"]
     ini, fin = parts(syl)
     if ini in ("zh", "ch", "sh", "r") and fin == "i":
         f = "十"

@@ -1,5 +1,6 @@
 /** One shared <audio>: it ignores the iPhone silent switch and lets the strokes follow currentTime. */
 import { useSyncExternalStore } from 'react'
+import { isMute } from './prefs'
 
 const el = new Audio()
 const blobs = new Map<string, Promise<string>>()
@@ -19,8 +20,14 @@ export function load(file: string): Promise<string> {
   return p
 }
 
+/** Slow is the same recording stretched on the device, pitch untouched: half the files and the tones stay true. */
+const SLOW = .72
+/** Name under which the slow version of a file plays. */
+export const slow = (file: string) => file + '*'
+
 /** Resolves true when it played to the end, false when stopped, replaced or refused. */
-export async function play(id: string, src: string | Promise<string>): Promise<boolean> {
+export async function play(id: string, src: string | Promise<string>, rate = 1): Promise<boolean> {
+  if (isMute()) return false
   const mine = ++wait
   el.pause()
   set(id)
@@ -28,6 +35,8 @@ export async function play(id: string, src: string | Promise<string>): Promise<b
     const url = await src
     if (mine !== wait) return false
     el.src = url
+    el.preservesPitch = true
+    el.playbackRate = rate
     await el.play()
   } catch {
     if (mine === wait) set('')
@@ -44,7 +53,7 @@ export async function play(id: string, src: string | Promise<string>): Promise<b
     el.addEventListener('ended', yes); el.addEventListener('pause', no)
   })
 }
-export const playFile = (file: string) => play(file, load(file))
+export const playFile = (file: string, slowly = false) => play(slowly ? slow(file) : file, load(file), slowly ? SLOW : 1)
 export const stop = () => { wait++; el.pause(); set('') }
 export const position = () => el.currentTime
 export const usePlaying = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => key)
@@ -57,5 +66,10 @@ export function unlock() {
   v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true)
   b.fill(128, 44)
   const url = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))
-  addEventListener('pointerdown', () => { if (!el.src) { el.src = url; el.play().catch(() => {}) } }, { once: true, capture: true })
+  const first = () => {
+    if (isMute()) return
+    removeEventListener('pointerdown', first, true)
+    if (!el.src) { el.src = url; el.play().catch(() => {}) }
+  }
+  addEventListener('pointerdown', first, true)
 }

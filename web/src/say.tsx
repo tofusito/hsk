@@ -1,7 +1,8 @@
 /** Chinese on screen: tone strokes, pinyin, characters. The strokes fill while the audio plays. */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Icon } from './art'
-import { playFile, position, stop, usePlaying } from './audio'
+import { playFile, position, slow, stop, usePlaying } from './audio'
+import { useMute } from './prefs'
 import type { Item, Piece, Word } from './types'
 import type { Sound } from './round'
 
@@ -53,7 +54,7 @@ const joined = (w: Piece[]) => w.reduce<Piece[][]>((l, x) => { if (typeof x === 
 
 export function Say({ item, size = 'm', light, hide, hole, fill, className = '' }: { item: Item; size?: 's' | 'm' | 'l' | 'xl'; light?: boolean; hide?: boolean; hole?: number; fill?: Word; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null), playing = usePlaying()
-  useInk(ref, playing === item.a || playing === item.b, playing === item.b ? item.n : item.m)
+  useInk(ref, playing === item.a || playing === slow(item.a), item.m)
   let k = -1, last: number | undefined
   const cell = (x: Piece, i: number): ReactNode => {
     if (typeof x === 'string') return <span key={i} lang="zh-Hans" className="han self-end pb-0.5" style={{ fontSize: 15, marginRight: i === item.w.length - 1 ? -19 : undefined, visibility: hide ? 'hidden' : undefined }}>{x}</span>
@@ -65,13 +66,13 @@ export function Say({ item, size = 'm', light, hide, hole, fill, className = '' 
   return <span ref={ref} className={`inline-flex flex-wrap justify-center gap-x-3 gap-y-2 ${className}`}>{joined(item.w).map((g, i) => g.length > 1 ? <span key={i} className="inline-flex gap-x-1">{g.map(cell)}</span> : cell(g[0]!, i))}</span>
 }
 
-const toggle = (f: string, playing: string) => playing === f ? stop() : void playFile(f)
 /** Big: the play button sits on the axis of the page, with `side` at its left. */
 export function Listen({ s, big, side }: { s: Sound; big?: boolean; side?: ReactNode }) {
-  const p = usePlaying()
+  const p = usePlaying(), mute = useMute(), on = p === s.a, lento = p === slow(s.a)
+  if (mute) return null
   return <span className={big ? 'grid grid-cols-[4rem_auto_4rem] items-center justify-items-center gap-1' : 'inline-flex shrink-0 items-center gap-1'}>
     {big && <span>{side}</span>}
-    <button type="button" className={`round ${big ? 'size-16 bg-ink text-white' : 'size-11'}`} aria-label={p === s.a ? 'Parar' : 'Escuchar'} onClick={() => toggle(s.a, p)}><Icon n={p === s.a ? 'pause' : big ? 'play' : 'sound'} s={big ? 28 : 22} /></button>
-    <button type="button" className={`press h-11 rounded-full px-3 text-[15px] ${p === s.b ? 'font-semibold text-ink' : 'text-mute'}`} aria-label={p === s.b ? 'Parar' : 'Más lento'} onClick={() => toggle(s.b, p)}>Lento</button>
+    <button type="button" className={`round ${big ? 'size-16 bg-ink text-white' : 'size-11'}`} aria-label={on ? 'Parar' : 'Escuchar'} onClick={() => on ? stop() : void playFile(s.a)}><Icon n={on ? 'pause' : big ? 'play' : 'sound'} s={big ? 28 : 22} /></button>
+    <button type="button" className={`press h-11 rounded-full px-3 text-[15px] ${lento ? 'font-semibold text-ink' : 'text-mute'}`} aria-label={lento ? 'Parar' : 'Más lento'} onClick={() => lento ? stop() : void playFile(s.a, true)}>Lento</button>
   </span>
 }

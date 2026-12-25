@@ -98,7 +98,7 @@ export async function content() {
 /** Every recording is kept on the device, so the whole app works without network. */
 export async function keepAudio() {
   if (!('caches' in window)) return
-  const want = new Set(topics.flatMap(t => [...t.items.flatMap(i => [i.a, i.b]), ...Object.values(t.syls).flat()]).map(f => '/audio/' + f))
+  const want = new Set(topics.flatMap(t => [...t.items.map(i => i.a), ...Object.values(t.syls)]).map(f => '/audio/' + f))
   const c = await caches.open('audio')
   const have = new Set((await c.keys()).map(r => decodeURI(new URL(r.url).pathname)))
   for (const h of have) if (!want.has(h)) { c.delete(h); have.delete(h) }

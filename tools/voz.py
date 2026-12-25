@@ -8,6 +8,7 @@ from pinyin import phonemes, plain, FIN, INI, WHOLE, valid
 K = V + "/dl/kokoro-multi-lang-v1_1/"
 A = V + "/dl/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/"
 SYL = sorted({i + f for i in INI + [""] for f in FIN + ["ue"] if valid(i + f)} | set(WHOLE))
+SYL += [s + "r" for s in SYL if s != "er" and len(s) > 1]
 CODE = {}
 _l = []
 for k, syl in enumerate(SYL):
@@ -16,17 +17,17 @@ for k, syl in enumerate(SYL):
         CODE[syl, t] = c
         _l.append(f"{c} {' '.join(phonemes(syl))} {t}")
 LEX = ROOT + "/cache/lexicon.txt"
-open(LEX, "w").write("\n".join(_l) + "\n")
+open(f"{LEX}.{os.getpid()}", "w").write("\n".join(_l) + "\n"); os.replace(f"{LEX}.{os.getpid()}", LEX)
 
 
 class Voice:
-    def __init__(self, threads=6):
+    def __init__(self, threads=int(os.environ.get("VOICE_THREADS", 6))):
         m = s.OfflineTtsModelConfig(num_threads=threads, kokoro=s.OfflineTtsKokoroModelConfig(
             model=K + "model.onnx", voices=K + "voices.bin", tokens=K + "tokens.txt", data_dir=K + "espeak-ng-data",
             lexicon=K + "lexicon-us-en.txt," + LEX))
         self.t = s.OfflineTts(s.OfflineTtsConfig(model=m, max_num_sentences=1))
         self.r = s.OfflineRecognizer.from_sense_voice(model=A + "model.int8.onnx", tokens=A + "tokens.txt",
-                                                      num_threads=2, language="zh", use_itn=False)
+                                                      num_threads=min(2, threads), language="zh", use_itn=False)
 
     def say(self, seq, sid, speed=1.0):
         """seq: [(syllable, tone) | punctuation]"""

@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { concepts, make, round } from './round'
+import { adapt, concepts, make, readable, round, type Ex } from './round'
 import { choose, fold, WAIT, type Answer } from './srs'
 import { merge } from './packs'
-import type { Part, Topic } from './types'
+import { words, type Part, type Topic } from './types'
 
 // The public topics on their own and, on a machine that has it, with the private overlay on top.
 const part = (d: string, n: string): Part[] => existsSync(`${d}/${n}/data.json`) ? [JSON.parse(readFileSync(`${d}/${n}/data.json`, 'utf8'))] : []
@@ -14,28 +14,37 @@ const rng = (s: number) => () => { s = (s * 1664525 + 1013904223) % 4294967296; 
 const DAY = 86_400_000, T0 = 1_800_000_000_000
 const a = (at: number, ok: boolean, c = 'x', id = String(at)): Answer => ({ id, at, c, k: 'hear', ok })
 
-test.each(sets)('%s: every exercise that can appear is solvable and has one right answer', (_, topics) => {
-  expect(topics.length).toBeGreaterThan(0)
-  for (const t of topics) for (const c of concepts(t)) for (const k of new Set(c.kinds)) for (let s = 1; s < 25; s++) {
-    const e = make(t, c, k, rng(s * 7919)), at = `${c.c} ${k}`
+test('there is something to study', () => expect(open.length).toBeGreaterThan(0))
+
+// Tens of thousands of checks: a plain comparison is a lot faster than one expect() each.
+const same = (got: unknown, want: unknown, at: string) => { if (got !== want) throw new Error(`${at}: got ${got}, expected ${want}`) }
+
+test.each(sets.flatMap(([name, topics]) => topics.map(t => [name, t.id, t] as const)))('%s, topic %s: every exercise that can appear is solvable and has one right answer', (_, _id, t) => {
+  let made = 0
+  for (const c of concepts(t)) for (const k of new Set(c.kinds)) for (let s = 1; s < 25; s++) for (const mute of readable(t, k) ? [false, true] : [false]) {
+    const e = make(t, c, k, rng(s * 7919), mute), at = `${c.c} ${k}${mute ? ' mute' : ''}`
+    made++
+    if (mute) same(e.kind !== 'speak' && !('sound' in e && e.sound), true, at)
     if (e.kind === 'choose') {
       const o = e.opts.map(x => JSON.stringify([x.es, x.hint, x.text, x.tones, x.w?.map(w => w.h)]))
-      expect(new Set(o).size, at).toBe(o.length)
-      expect(o.length, at).toBeGreaterThan(1)
-      expect(e.right, at).toBeGreaterThanOrEqual(0)
+      same(new Set(o).size, o.length, at)
+      same(o.length > 1 && e.right >= 0 && e.right < o.length, true, at)
     } else if (e.kind === 'scene') {
-      expect(e.things.length, at).toBe(4)
-      expect(new Set(e.things.map(i => i.py)).size, at).toBe(4)
-      expect(e.things[e.right], at).toBe(e.answer)
+      same(e.things.length, 4, at)
+      same(new Set(e.things.map(i => i.py)).size, 4, at)
+      same(e.things[e.right], e.answer, at)
     } else if (e.kind === 'build') {
       const tiles = e.tiles.map(x => x.h)
-      const make = (s: string): boolean => !s || tiles.some(x => s.startsWith(x) && make(s.slice(x.length)))
-      expect(make(e.accept[0]!), at).toBe(true)
-      expect(new Set(tiles).size, at).toBe(tiles.length)
-      expect(tiles.length, at).toBeGreaterThan(e.size)
+      const spell = (s: string): boolean => !s || tiles.some(x => s.startsWith(x) && spell(s.slice(x.length)))
+      same(spell(e.accept[0]!), true, at)
+      // a word can come twice in the sentence, but no decoy repeats one of its words
+      const ws = words(e.answer!.w), mine = ws.length > 1 ? ws.map(w => w.h) : ws[0]!.h.match(ws[0]!.h.length > ws[0]!.s.length ? /.儿?/g : /./g)!
+      same(tiles.length - new Set(tiles).size, mine.length - new Set(mine).size, at)
+      same(tiles.length > e.size, true, at)
     }
   }
-})
+  expect(made).toBeGreaterThan(1000)
+}, 60_000)
 
 test.each(sets)('%s: a round has ten different concepts and opens without sound', (_, topics) => {
   for (let s = 1; s < 60; s++) {
@@ -44,7 +53,21 @@ test.each(sets)('%s: a round has ten different concepts and opens without sound'
     expect('sound' in r[0]! && r[0].sound).toBeFalsy()
     expect(r.filter(e => e.kind === 'speak').length).toBeLessThan(3)
   }
-})
+}, 60_000)
+
+test.each(sets)('%s: without sound there are still ten questions and none needs ears, also when switching halfway', (_, topics) => {
+  const ears = (e: Ex) => e.kind === 'speak' || !!('sound' in e && e.sound)
+  for (let s = 1; s < 60; s++) {
+    const r = rng(s * 104729), out = round(topics, new Map(), T0, r, 10, true)
+    expect(new Set(out.map(e => e.c)).size).toBe(10)
+    expect(out.some(ears)).toBe(false)
+    for (const e of round(topics, new Map(), T0, r)) {
+      const m = adapt(topics, e, r, true)
+      if (m) { expect(m.c).toBe(e.c); expect(ears(m)).toBe(false) }
+      if (!ears(e)) expect(m).toBe(e)
+    }
+  }
+}, 60_000)
 
 test('failed comes back in minutes, known things wait longer each time', () => {
   expect(fold([a(T0, false)]).get('x')!.due).toBe(T0 + WAIT[0]!)
