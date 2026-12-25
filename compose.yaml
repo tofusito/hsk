@@ -1,0 +1,14 @@
+# The app has no login of its own. Keep it on this machine or put a sign-in in front of it.
+services:
+  hsk1:
+    build: .
+    image: hsk1:latest
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["data:/data"]
+volumes:
+  data:

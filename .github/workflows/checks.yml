@@ -1,0 +1,24 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # The image build runs the server tests and plays every exercise of every topic.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/check_public.py
+      - run: docker build -t hsk1 .
+      - name: The image starts, is healthy and serves the topics
+        run: |
+          docker run -d --name hsk1 --read-only -p 127.0.0.1:8080:8080 -v data:/data hsk1
+          for i in $(seq 20); do curl -fsS http://127.0.0.1:8080/api/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8080/content/index.json | tee /dev/stderr | grep -q '"01"'

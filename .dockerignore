@@ -1,0 +1,7 @@
+*
+!content
+!server
+!web
+**/node_modules
+**/target
+**/dist

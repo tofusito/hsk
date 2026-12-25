@@ -1,0 +1,61 @@
+/** One shared <audio>: it ignores the iPhone silent switch and lets the strokes follow currentTime. */
+import { useSyncExternalStore } from 'react'
+
+const el = new Audio()
+const blobs = new Map<string, Promise<string>>()
+let key = '', wait = 0
+const subs = new Set<() => void>()
+const tell = () => subs.forEach(f => f())
+const set = (k: string) => { if (k !== key) { key = k; tell() } }
+
+export function load(file: string): Promise<string> {
+  let p = blobs.get(file)
+  if (!p) {
+    p = fetch('/audio/' + file).then(r => { if (!r.ok) throw new Error('audio ' + r.status); return r.blob() }).then(b => URL.createObjectURL(b))
+    p.catch(() => blobs.delete(file))
+    blobs.set(file, p)
+    if (blobs.size > 80) { const [k, old] = blobs.entries().next().value!; blobs.delete(k); old.then(u => u !== el.src && URL.revokeObjectURL(u), () => {}) }
+  }
+  return p
+}
+
+/** Resolves true when it played to the end, false when stopped, replaced or refused. */
+export async function play(id: string, src: string | Promise<string>): Promise<boolean> {
+  const mine = ++wait
+  el.pause()
+  set(id)
+  try {
+    const url = await src
+    if (mine !== wait) return false
+    el.src = url
+    await el.play()
+  } catch {
+    if (mine === wait) set('')
+    return false
+  }
+  return new Promise(done => {
+    const end = (full: boolean) => {
+      el.removeEventListener('ended', yes); el.removeEventListener('pause', no)
+      if (mine === wait) set('')
+      done(full)
+    }
+    const yes = () => end(true)
+    const no = () => { if (!el.ended) end(false) }
+    el.addEventListener('ended', yes); el.addEventListener('pause', no)
+  })
+}
+export const playFile = (file: string) => play(file, load(file))
+export const stop = () => { wait++; el.pause(); set('') }
+export const position = () => el.currentTime
+export const usePlaying = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => key)
+
+/** The first touch unlocks later playback on iPhone and iPad. */
+export function unlock() {
+  const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer)
+  const s = (o: number, t: string) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i) }
+  s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true)
+  b.fill(128, 44)
+  const url = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))
+  addEventListener('pointerdown', () => { if (!el.src) { el.src = url; el.play().catch(() => {}) } }, { once: true, capture: true })
+}

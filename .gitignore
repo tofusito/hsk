@@ -1,0 +1,10 @@
+# Private overlay, voice models and downloads never leave this machine.
+/private
+/entrega
+/cache
+node_modules
+target
+dist
+__pycache__
+*.db*
+.env
