@@ -4,7 +4,7 @@ A calm review app for Chinese, made to follow the HSK levels. It opens straight 
 
 - **Every round mixes every topic.** With 7 topics you get all 7. With 30, ten different ones, and the rest take their turn next.
 - **Mostly sentences.** Out of ten questions, four are about making a sentence, three about recognising words by ear, two about vocabulary and one about tones or saying it yourself. Theory stays in the topic pages.
-- **It gets harder as you get better.** Making a sentence goes from filling one gap, to ordering tiles, to transforming it ("ask where", "make it negative"). Listening goes from tapping the words you heard, to the missing word, to building all of it by ear. A miss goes one step down.
+- **It gets harder as you get better.** Making a sentence goes from filling one gap, to ordering tiles, to transforming it ("ask where", "make it negative"). Listening goes from tapping the words you heard, to the missing word, to building all of it by ear. Sentences too long to hold in your head keep to the gaps. A miss goes one step down.
 - **Spaced repetition.** A miss comes back at the end of the round, a word inside another sentence, and again in ten minutes. What you know waits days, then weeks.
 - **Pinyin first**, characters small underneath.
 - **Tones as strokes you can see**, following the voice, including the changes between neighbouring syllables.

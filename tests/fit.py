@@ -10,7 +10,12 @@ def links(t):
     ex = list(enumerate(e for p in parts for e in p["exercises"])); text = {i["id"]: i for i in items}
     size = lambda i: len(i["py"]) + len(i["es"]) / 2
     long = sorted((i for i in items if len(i["w"]) > 1), key=size, reverse=True)[:3]
-    out = [f"{i['id']}/{k}" for i in long for k in ("build", "hbuild", "words", "gap")] + [f"{long[0]['id']}/{k}" for k in ("hgap", "hear", "speak")]
+    # as rounds do it: more than 8 words are not rebuilt, more than 6 different ones are not picked by ear
+    said = lambda i: [w["h"] for w in i["w"] if isinstance(w, dict)]
+    top = lambda ok: sorted((i for i in items if len(i["w"]) > 1 and ok(i)), key=size, reverse=True)[:3]
+    kinds = lambda i: len(set(said(i)))
+    out = [f"{i['id']}/gap" for i in long] + [f"{i['id']}/{k}" for i in top(lambda i: len(said(i)) <= 8) for k in ("build", "hbuild")]
+    out += [f"{i['id']}/words" for i in sorted(top(lambda i: kinds(i) <= 6), key=kinds)] + [f"{long[0]['id']}/{k}" for k in ("hgap", "hear", "speak")]
     word = max((i for i in items if len(i["w"]) == 1), key=size); out += [f"{word['id']}/{k}" for k in ("hear", "pick")]
     turns = [(size(text[e["c"]]) + len(e["do"]), e["c"], k) for k, e in ex if e["k"] == "turn"]
     gaps = [(size(text[e["ask"]]), e["ask"], k) for k, e in ex if e["k"] == "gap"]

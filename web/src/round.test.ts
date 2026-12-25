@@ -24,6 +24,7 @@ test('every recording of the public topics is in the repository', () => {
 // Tens of thousands of checks: a plain comparison is a lot faster than one expect() each.
 const same = (got: unknown, want: unknown, at: string) => { if (got !== want) throw new Error(`${at}: got ${got}, expected ${want}`) }
 
+const HE = /^[他她]们?$/, WHO = /^([他她]们?|您|爸爸|妈妈|爷爷|奶奶|哥哥|姐姐|弟弟|妹妹|老师|医生|朋友|安娜|王明)$/
 /** Syllables with tone, as written and as said, to look for a word inside a sentence by ear. */
 const sung = (i: Item, how: 'said' | 'written') => ' ' + words(i.w).flatMap(w => w.s.map((x, k) => plain(x) + (how === 'written' ? mark(x) : w.t[k] === 6 ? 3 : w.t[k]))).join(' ') + ' '
 const ears = (e: Ex) => e.kind === 'speak' || !!('sound' in e && e.sound)
@@ -38,9 +39,12 @@ test.each(sets.flatMap(([name, topics]) => topics.map(t => [name, t.id, t, topic
       const o = e.opts.map(x => JSON.stringify([x.es, x.hint, x.text, x.tones, x.w?.map(w => w.h)]))
       same(new Set(o).size, o.length, at)
       same(o.length > 1 && e.right >= 0 && e.right < o.length, true, at)
+      // the right option never shares its Spanish with another one, unless both explain the difference
+      if (k === 'hear') for (const x of e.opts) if (x !== e.opts[e.right] && x.es!.toLowerCase() === e.opts[e.right]!.es!.toLowerCase()) same(!!x.hint && !!e.opts[e.right]!.hint, true, at)
       if (e.gap) {
         same(e.opts[e.right]!.w![0]!.h, words(e.gap.item.w)[e.gap.hole]!.h, at)
         if (k[0] !== 'x') same(o.length, 4, at)
+        if ((k === 'gap' || k === 'use') && HE.test(e.opts[e.right]!.w![0]!.h)) same(e.opts.some((x, i) => i !== e.right && WHO.test(x.w![0]!.h)), false, at)
         if (k === 'hgap') for (const x of e.opts) if (x.w![0]!.h !== e.opts[e.right]!.w![0]!.h) same(plain(x.py ?? x.w![0]!.p) + x.w![0]!.s.map(mark) === plain(e.opts[e.right]!.w![0]!.p) + e.opts[e.right]!.w![0]!.s.map(mark), false, at)
       }
     } else if (e.kind === 'scene') {
@@ -50,8 +54,10 @@ test.each(sets.flatMap(([name, topics]) => topics.map(t => [name, t.id, t, topic
     } else if (e.kind === 'words') {
       const mine = e.right.filter(Boolean).length, all = words(e.answer!.w).map(w => w.h)
       same(new Set(e.tiles.map(w => w.h)).size, e.tiles.length, at)
-      same(e.tiles.length, mine < 3 ? 6 : 8, at)
-      same(mine >= Math.min(2, new Set(all).size) && mine <= 4, true, at)
+      // every word that sounds can be tapped, and there is always something that did not sound
+      for (const h of all) same(e.tiles.some(w => w.h === h), true, `${at} lacks ${h}`)
+      same(e.tiles.length - mine, mine > 4 ? 3 : 4, at)
+      same(e.tiles.length <= 9, true, at)
       e.tiles.forEach((w, i) => {
         same(all.includes(w.h), e.right[i], at)
         // what is not in the sentence cannot be heard in it either
@@ -64,6 +70,9 @@ test.each(sets.flatMap(([name, topics]) => topics.map(t => [name, t.id, t, topic
       // a word can come twice in the sentence, but no decoy repeats one of its words
       same(tiles.length - new Set(tiles).size, mine.length - new Set(mine).size, at)
       same(tiles.length > e.size, true, at)
+      if (e.type !== 'turn') same(e.size <= 8, true, at)
+      // the Spanish may leave out who does it, so no other person may be offered in the place of he or she
+      if (e.type !== 'turn' && mine.some(h => HE.test(h))) same(tiles.some(h => !mine.includes(h) && WHO.test(h)), false, at)
       if (e.type === 'turn') same(words(e.from!).map(w => w.h).join('') !== e.accept[0], true, at)
     }
   }
@@ -102,7 +111,7 @@ test('sentences get harder when they go well and easier when they do not', () =>
   const low = rounds({ form: 0, listen: 0, vocab: 0 }), high = rounds({ form: 12, listen: 12, vocab: 12 })
   expect(share(low, 'turn', 'hbuild')).toBe(0)
   expect(share(high, 'turn', 'hbuild')).toBeGreaterThan(.4)
-  expect(share(high, 'gap', 'words')).toBe(0)
+  expect(share(high, 'gap', 'words')).toBeLessThan(.05)
   const log = (ok: boolean) => Array.from({ length: 20 }, (_, i): Answer => ({ id: String(i), at: T0 + i, c: 'x', k: 'build', ok }))
   expect(level(log(true)).form).toBe(12)
   expect(level(log(false)).form).toBe(0)

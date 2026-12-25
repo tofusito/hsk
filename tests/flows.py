@@ -1,5 +1,5 @@
 """Real use: a round with misses, sharing between two devices, offline, microphone, Temario."""
-import sys, json
+import os, sys, json
 from playwright.sync_api import sync_playwright
 U=sys.argv[-1]; part=sys.argv[1]; bad=[]
 def ck(name, ok, info=""):
@@ -122,6 +122,25 @@ with sync_playwright() as p:
     g.get_by_role("button",name="Volver",exact=True).click(); g.wait_for_timeout(1500); ck("offline says what is pending", g.get_by_text("por enviar").count()==1, g.get_by_text("por enviar").all_inner_texts())
     c.set_offline(False); g.evaluate("()=>dispatchEvent(new Event('online'))"); g.get_by_text("Progreso guardado y compartido.").wait_for(timeout=8000); ck("back online it is sent",True)
     c.close()
+    # A new version loads by itself: at once if nobody has touched the page, else with the next round
+    if os.environ.get("WEB"):
+        sw=os.path.join(os.environ["WEB"],"sw.js"); old=open(sw).read()
+        def publish(n): open(sw,"w").write(old.replace("const SHELL = 'shell-",f"const SHELL = 'shell-{n}"))
+        def arrive(done):  # the sounds are being saved meanwhile, so it can take a while
+            for _ in range(120):
+                if done(): return
+                g.wait_for_timeout(500)
+            ck("the new version arrives",False)
+        def look(): g.evaluate("()=>document.dispatchEvent(new Event('visibilitychange'))")
+        c=b.new_context(viewport={"width":390,"height":844},has_touch=True); g=watch(c); loads=[]; g.on("load",lambda _: loads.append(1)); g.goto(U); g.wait_for_function("()=>navigator.serviceWorker.controller",timeout=15000); g.wait_for_timeout(1000)
+        ck("first visit does not reload",len(loads)==1,len(loads))
+        g.reload(); g.locator(".panel h1").wait_for(); loads.clear(); g.wait_for_timeout(500); publish("b"); look(); arrive(lambda: loads); g.wait_for_timeout(1500); ck("untouched page takes the new version",len(loads)==1,len(loads))
+        tag="u"; shots=set(); cuts=[]; seen=[]; solve(g,seen); loads.clear(); publish("c"); look(); arrive(lambda: g.evaluate("async()=>(await caches.keys()).filter(k=>k.startsWith('shell-')).join()").startswith("shell-c")); g.wait_for_timeout(1000); ck("never in the middle of a round",len(loads)==0,len(loads))
+        for _ in range(30):
+            if g.get_by_role("button",name="Otra ronda").count(): break
+            solve(g,seen); g.wait_for_timeout(300)
+        ck("the round ends on the old version",len(loads)==0,len(loads)); g.get_by_role("button",name="Otra ronda").click(); g.wait_for_timeout(1500); g.locator(".panel h1").wait_for(); ck("the next round is on the new one",len(loads)==1,len(loads))
+        open(sw,"w").write(old); c.close()
     # Microphone
     c=b.new_context(viewport={"width":390,"height":844},permissions=["microphone"]); g=watch(c); g.goto(U+"/#101:x_xiuxi/speak"); g.get_by_role("button",name="Grabar").click(); g.get_by_text("Grabando").wait_for(); g.wait_for_timeout(1500); g.get_by_role("button",name="Terminar").click()
     g.get_by_role("button",name="Oír tu voz").click(); g.wait_for_timeout(250); ck("records and plays back", g.get_by_role("button",name="Parar").count()>0); g.screenshot(path="/tmp/shots/f-mic.png"); c.close()

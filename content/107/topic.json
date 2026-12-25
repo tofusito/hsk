@@ -70,7 +70,7 @@
   {"id": "l_xian", "t": "不/bú 去/qù 北京/Běijīng ， 去/qù 西安/Xī'ān 。", "es": "A Pekín no, a Xi'an", "g": "texto", "v": "m"},
   {"id": "l_martes", "t": "请问/qǐngwèn ， 今天/jīntiān 星期二/xīngqī'èr 吗/ma ？", "es": "Disculpe, ¿hoy es martes?", "g": "texto"},
   {"id": "l_miercoles", "t": "不/bú 是/shì ， 今天/jīntiān 星期三/xīngqīsān 。", "es": "No, hoy es miércoles", "g": "texto", "v": "m"},
-  {"id": "l_clase", "t": "星期三/xīngqīsān ！ 我/wǒ 去/qù 上课/shàngkè ！", "es": "¡Miércoles! ¡Me voy a clase!", "g": "texto"},
+  {"id": "l_clase", "t": "星期三/xīngqīsān ！ 我/wǒ 去/qù 上课/shàngkè ！", "es": "¡Miércoles! ¡Me voy a clase!", "g": "texto", "ok": ["我星期三去上课"]},
   {"id": "l_adios", "t": "再见/zàijiàn ！", "es": "¡Adiós!", "g": "texto", "v": "m"}
 ],
 "dialogues": [

@@ -35,8 +35,15 @@ const bare = (i: Item) => plain(i.py).replace(/[!?.]/g, '')
 /** Words that fit almost anywhere: never a hole, and never a spare tile that would also be right. */
 const LOOSE = new Set([...'也都很太了呢吧啊吗的些再就还不没和这那', '现在', '今天', '一起', '一些', '一点儿', '没有'])
 /** Never one against the other: more than one would do. */
-const ALIKE = ['你 您', '想 要 喜欢 爱', '会 能 可以', '说 讲 话', '两 二', '很 真 太', '看 看见 见 读', '学 学习 读', '个 口 位 本 块', '几 多少', '去 来 回 回来', '汉语 中文', '星期天 星期日', '时候 时间', '点 分 分钟', '饭店 商店', '小姐 先生', '好看 漂亮', '叫 是', '月 号', '学生 同学'].map(x => new Set(x.split(' ')))
+const ALIKE = ['你 您', '想 要 喜欢 爱', '会 能 可以', '说 讲 话', '两 二', '很 真 太', '看 看见 见 读', '学 学习 读', '个 口 位 本 块', '几 多少', '去 来 回 回来', '汉语 中文', '星期天 星期日', '时候 时间', '点 分 分钟', '饭店 商店', '小姐 先生', '晚上 下午 中午', '好看 漂亮', '叫 是', '月 号', '学生 同学'].map(x => new Set(x.split(' ')))
 const alike = (a: string, b: string) => a.includes(b) || b.includes(a) || ALIKE.some(s => s.has(a) && s.has(b))
+
+/** «Trabaja aquí» does not say who, so where he or she is said, nobody else can be offered. */
+const THIRD = new Set(['他', '她', '他们', '她们']), PEOPLE = new Set('他 她 您 他们 她们 爸爸 妈妈 爷爷 奶奶 哥哥 姐姐 弟弟 妹妹 儿子 女儿 老师 学生 同学 朋友 医生 先生 小姐 司机 人 人们 安娜 王明 李月 大卫'.split(' '))
+/** The meanings of a word, one by one: two words that share one are never put against each other. */
+const gloss = (i?: Item) => new Set((i?.es ?? '').toLowerCase().split(/[,;/()]/).map(x => x.trim()).filter(Boolean))
+/** Longer sentences are too much to hold in the head: they are heard with a hole and completed, not rebuilt. */
+const LONG = 8, HEARD = 6
 
 export const isWord = (i: Item) => words(i.w).length === 1
 
@@ -80,12 +87,12 @@ export const concepts = kept((t: Topic): Concept[] => {
   const byHand = (k: string, id: string) => t.exercises.flatMap((e, n) => e.k === k && (e.k === 'gap' ? e.ask : e.c) === id ? ['x' + n] : [])
   for (const i of t.items) {
     if (i.same) continue
-    const n = syllables(i), sound = [[...(n > 1 && n < 5 ? ['melody'] : []), 'speak']], gaps = byHand('gap', i.id), h = words(i.w)[0]!.h
+    const size = words(i.w).length, distinct = new Set(words(i.w).map(w => w.h)).size, n = syllables(i), sound = [[...(n > 1 && n < 5 ? ['melody'] : []), 'speak']], gaps = byHand('gap', i.id), h = words(i.w)[0]!.h
     m.set(i.id, {
       c: `${t.id}:${i.id}`, tier: t.groups[i.g]?.[1] ?? 1,
       ways: isWord(i)
         ? { vocab: [['hear', 'pick', ...(i.pic ? ['scene', 'scene'] : [])], ...(!LOOSE.has(h) && withWord(t, h).length ? [['use']] : [])], sound }
-        : { form: [gaps.length ? gaps : ['gap'], ['build'], byHand('turn', i.id)], listen: [['words'], ['hgap'], ['hbuild']], read: [['hear']], sound },
+        : { form: [gaps.length ? gaps : ['gap'], size > LONG ? [] : ['build'], byHand('turn', i.id)], listen: [distinct > HEARD ? [] : ['words'], ['hgap'], size > LONG ? [] : ['hbuild']], read: [['hear']], sound },
     })
   }
   for (const s of t.tones_syl) m.set('tn_' + s, { c: `${t.id}:tn_${s}`, tier: 1, ways: { sound: [['tone']] } })
@@ -117,18 +124,18 @@ export function make(t: Topic, concept: Concept, kind: string, r: Rnd, { mute = 
   const lex = lexicon(all), here = all.indexOf(t), known = lex.until[here]!, main = lex.main[here]!
   /** Tiles that do not belong: never a word of the answer, one that sounds like it or one that would do as well. */
   const spare = (taken: Word[], n: number) => {
-    const out: Word[] = []
+    const out: Word[] = [], open = taken.some(w => THIRD.has(w.h))
     for (const k of [...shuffle(main.filter(k => k.at === here), r), ...shuffle(main, r)]) {
       if (out.length >= n) break
-      if (!LOOSE.has(k.w.h) && ![...taken, ...out].some(w => alike(w.h, k.w.h) || said(w) === said(k.w) || written(w) === written(k.w))) out.push(k.w)
+      if (!LOOSE.has(k.w.h) && !(open && PEOPLE.has(k.w.h)) && ![...taken, ...out].some(w => alike(w.h, k.w.h) || said(w) === said(k.w) || written(w) === written(k.w))) out.push(k.w)
     }
     return out
   }
   /** The sentence with a hole and its Spanish: only one of the four words says that. */
   const gapOf = (item: Item, hole: number) => {
-    const w = words(item.w)[hole]!, home = lex.get(w.h), gloss = (i?: Item) => new Set((i?.es ?? '').toLowerCase().split(/[,;/()]/).map(x => x.trim()).filter(Boolean))
+    const w = words(item.w)[hole]!, home = lex.get(w.h)
     const mine = gloss(home?.item), out: Word[] = []
-    const fits = (k: Known) => !LOOSE.has(k.w.h) && !words(item.w).some(x => x.h === k.w.h) && ![w, ...out].some(x => alike(x.h, k.w.h) || written(x) === written(k.w)) && ![...gloss(k.item)].some(x => mine.has(x))
+    const fits = (k: Known) => !LOOSE.has(k.w.h) && !(THIRD.has(w.h) && PEOPLE.has(k.w.h)) && !words(item.w).some(x => x.h === k.w.h) && ![w, ...out].some(x => alike(x.h, k.w.h) || written(x) === written(k.w)) && ![...gloss(k.item)].some(x => mine.has(x))
     for (const k of [...shuffle(known.filter(k => home?.g && k.g === home.g), r), ...shuffle(main.filter(k => k.at === here), r), ...shuffle(main, r)]) if (out.length < 3 && fits(k)) out.push(k.w)
     return { kind: 'choose' as const, title: 'Completa la frase', es: item.es, hint: item.hint, gap: { item, hole }, ...mixed([w, ...out].map(x => ({ w: [x] })), 0), answer: item }
   }
@@ -177,16 +184,20 @@ export function make(t: Topic, concept: Concept, kind: string, r: Rnd, { mute = 
     return { ...base, kind: 'choose', type: 'hgap', title: 'Escucha. ¿Qué palabra falta?', sound: soundOf(item), gap: { item, hole }, ...mixed([w, ...out].map(x => ({ w: [x] })), 0), answer: item }
   }
   if (kind === 'words') {
-    const uniq = ws.filter((w, i) => ws.findIndex(x => x.h === w.h) === i), full = uniq.filter(w => !LOOSE.has(w.h))
-    const mine = [...shuffle(full, r), ...shuffle(uniq.filter(w => LOOSE.has(w.h)), r)].slice(0, Math.max(2, Math.min(4, full.length))), size = mine.length < 3 ? 6 : 8, out: Word[] = []
-    for (let turn = 0; out.length < size - mine.length && turn < 12; turn++) { const x = echoes(item, mine[turn % mine.length]!, out)[0]; if (x) out.push(x) }
-    if (out.length < size - mine.length) out.push(...spare([...ws, ...out], size - mine.length - out.length))
+    // Every word that sounds is on a tile, also the small ones: a word you hear and cannot tap is a trap.
+    const mine = ws.filter((w, i) => ws.findIndex(x => x.h === w.h) === i), full = mine.filter(w => !LOOSE.has(w.h)), from = full.length ? full : mine
+    const extra = mine.length > 4 ? 3 : 4, out: Word[] = []
+    for (let turn = 0; out.length < extra && turn < 12; turn++) { const x = echoes(item, from[turn % from.length]!, out)[0]; if (x) out.push(x) }
+    if (out.length < extra) out.push(...spare([...ws, ...out], extra - out.length))
     const tiles = shuffle([...mine, ...out], r)
     return { ...base, kind: 'words', type: 'words', title: '¿Qué palabras has oído?', sound: soundOf(item), tiles, right: tiles.map(w => mine.includes(w)), answer: item }
   }
 
+  const mean = gloss(item)
+  /** Too close to be told apart by meaning. The same Spanish twice needs a hint on both sides: «¡Hola!» to one, «¡Hola!» to many. */
+  const close = (i: Item) => i.es.toLowerCase() === item.es.toLowerCase() && !(i.hint && item.hint) || isWord(i) && isWord(item) && (alike(words(i.w)[0]!.h, ws[0]!.h) || [...gloss(i)].some(x => mean.has(x)))
   const others = (n: number, ok: (i: Item) => boolean) => {
-    const pool = t.items.filter(i => i.id !== id && !i.same && i.zh !== item.zh && !item.ok.includes(i.zh) && !i.ok.includes(item.zh) && ok(i))
+    const pool = t.items.filter(i => i.id !== id && !i.same && i.zh !== item.zh && !item.ok.includes(i.zh) && !i.ok.includes(item.zh) && !close(i) && ok(i))
     const near = pool.filter(i => i.g === item.g || isWord(i) === isWord(item))
     const out: Item[] = []
     for (const i of [...shuffle(near.filter(x => x.g === item.g), r), ...shuffle(near.filter(x => x.g !== item.g), r), ...shuffle(pool, r)])

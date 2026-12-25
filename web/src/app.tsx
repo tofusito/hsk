@@ -8,6 +8,7 @@ import { flipMute, isMute, useMute } from './prefs'
 import { adapt, concepts, make, retry, round, type Ex } from './round'
 import { Sheet } from './sheet'
 import { answer, cards, level, sync, topics, useStatus } from './store'
+import { renew } from './update'
 
 type Step = { e: Ex; again?: boolean }
 
@@ -65,7 +66,7 @@ const deal = (topic?: string): Step[] => forced() ?? round(scope(topic), cards, 
 export function App() {
   const [only, setOnly] = useState<string>(), [steps, setSteps] = useState(() => deal()), [at, setAt] = useState(0), [run, setRun] = useState(0)
   const [log, setLog] = useState<{ e: Ex; ok: boolean }[]>([]), [book, setBook] = useState(false)
-  const start = (topic?: string) => { setOnly(topic); setSteps(deal(topic)); setAt(0); setLog([]); setRun(n => n + 1); setBook(false) }
+  const start = (topic?: string) => { if (!topic && renew()) return; setOnly(topic); setSteps(deal(topic)); setAt(0); setLog([]); setRun(n => n + 1); setBook(false) }
   const s = steps[at], answered = useRef(false)
   const settle = useCallback(() => { answered.current = true }, [])
   useEffect(() => { answered.current = false }, [at, run])

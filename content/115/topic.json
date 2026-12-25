@@ -24,7 +24,7 @@
   {"id": "an", "t": "安/ān", "es": "tranquilo", "g": "caracteres"},
   {"id": "jia", "t": "家/jiā", "es": "casa", "g": "caracteres", "img": "house"},
   {"id": "x_conozco", "t": "我/wǒ 认识/rènshi 你/nǐ 哥哥/gēge 。", "es": "Conozco a tu hermano mayor", "g": "extra"},
-  {"id": "x_ano", "t": "二/èr 零/líng 二/èr 零/líng 年/nián 我/wǒ 在/zài 北京/Běijīng 。", "es": "En 2020 estaba en Pekín", "g": "extra", "v": "m"},
+  {"id": "x_ano", "t": "二/èr 零/líng 二/èr 零/líng 年/nián 我/wǒ 在/zài 北京/Běijīng 。", "es": "En 2020 estaba en Pekín", "g": "extra", "v": "m", "ok": ["我二零二零年在北京"]},
   {"id": "x_uni", "t": "我/wǒ 姐姐/jiějie 在/zài 大学/dàxué 工作/gōngzuò 。", "es": "Mi hermana mayor trabaja en la universidad", "g": "extra"},
   {"id": "x_hotel", "t": "饭店/fàndiàn 在/zài 银行/yínháng 后面/hòumiàn 。", "es": "El hotel está detrás del banco", "g": "extra", "v": "m"},
   {"id": "x_taxi", "t": "我们/wǒmen 坐/zuò 出租车/chūzūchē 吧/ba 。", "es": "Vamos en taxi", "g": "extra"},

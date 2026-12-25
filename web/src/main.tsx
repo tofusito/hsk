@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './app'
 import { unlock } from './audio'
 import './index.css'
+import { watch } from './update'
 import { content, follow, keepAudio, open } from './store'
 
 unlock()
@@ -14,7 +15,7 @@ async function boot() {
   }
   root.render(<StrictMode><App /></StrictMode>)
   follow()
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) watch()
   void keepAudio()
 }
 void boot()
