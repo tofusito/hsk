@@ -1,15 +1,16 @@
-/** Turns a topic into concepts to remember and each concept into a playable exercise. */
-import { tonesOf, words, type Dialogue, type Item, type Topic, type Word } from './types'
-import { choose, type Card } from './srs'
+/** Turns the topics into concepts to remember, and a round into ten exercises about sentences. */
+import { mark, plain, tonesOf, words, type Item, type Piece, type Topic, type Word } from './types'
+import { choose, START, type Card, type Level } from './srs'
 
 export type Opt = { es?: string; hint?: string; w?: Word[]; tones?: number[]; text?: string; py?: string }
 export type Sound = { a: string; item?: Item }
 /** `read` stands in for `sound` when there is no sound: the same question, on paper. */
 type Base = { c: string; topic: string; title: string; why?: string; answer?: Item; read?: Item }
 export type Ex = Base & (
-  | { kind: 'choose'; type: string; sound?: Sound; bare?: string; es?: string; hint?: string; gap?: { item: Item; hole: number }; dialogue?: Dialogue; opts: Opt[]; right: number }
+  | { kind: 'choose'; type: string; sound?: Sound; bare?: string; es?: string; hint?: string; gap?: { item: Item; hole: number }; opts: Opt[]; right: number }
   | { kind: 'scene'; type: 'scene'; sound?: Sound; things: Item[]; right: number }
-  | { kind: 'build'; type: 'build' | 'hbuild'; sound?: Sound; es?: string; hint?: string; tiles: Word[]; accept: string[]; size: number }
+  | { kind: 'words'; type: 'words'; sound: Sound; tiles: Word[]; right: boolean[] }
+  | { kind: 'build'; type: 'build' | 'hbuild' | 'turn'; sound?: Sound; es?: string; hint?: string; from?: Piece[]; tiles: Word[]; accept: string[]; size: number }
   | { kind: 'speak'; type: 'speak'; sound: Sound }
 )
 export type Rnd = () => number
@@ -21,51 +22,89 @@ export const shuffle = <T,>(a: readonly T[], r: Rnd) => {
 }
 const one = <T,>(a: readonly T[], r: Rnd) => a[Math.floor(r() * a.length)]!
 const soundOf = (i: Item): Sound => ({ a: i.a, item: i })
-const ears = new WeakMap<Item, string>()
-/** How it sounds, to never offer two options that sound the same. Kept: it is asked for hundreds of times per question. */
-const heard = (i: Item) => {
-  let h = ears.get(i)
-  if (h === undefined) ears.set(i, h = words(i.w).flatMap(x => x.s.map((s, k) => s.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '') + x.t[k]!)).join(' ').toLowerCase())
-  return h
-}
+const kept = <K extends object, V>(f: (k: K) => V) => { const m = new WeakMap<K, V>(); return (k: K) => { let v = m.get(k); if (v === undefined) m.set(k, v = f(k)); return v } }
+
+/** Syllables with their tone, as said (a half third is still a third) and as written. */
+const said = kept((w: Word) => w.s.map((s, k) => plain(s) + (w.t[k] === 6 ? 3 : w.t[k])).join(' '))
+const written = kept((w: Word) => w.s.map(s => plain(s) + mark(s)).join(' '))
+/** How it sounds, to never offer two options that sound the same. */
+const heard = kept((i: Item) => words(i.w).map(said).join(' '))
 const label = (i: Item) => i.es + '|' + (i.hint ?? '')
-const bare = (i: Item) => i.py.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '').normalize('NFC').replace(/[!?.]/g, '')
+const bare = (i: Item) => plain(i.py).replace(/[!?.]/g, '')
 
-export type Concept = { c: string; tier: number; kinds: string[] }
+/** Words that fit almost anywhere: never a hole, and never a spare tile that would also be right. */
+const LOOSE = new Set([...'也都很太了呢吧啊吗的些再就还不没和这那', '现在', '今天', '一起', '一些', '一点儿', '没有'])
+/** Never one against the other: more than one would do. */
+const ALIKE = ['你 您', '想 要 喜欢 爱', '会 能 可以', '说 讲 话', '两 二', '很 真 太', '看 看见 见 读', '学 学习 读', '个 口 位 本 块', '几 多少', '去 来 回 回来', '汉语 中文', '星期天 星期日', '时候 时间', '点 分 分钟', '饭店 商店', '小姐 先生', '好看 漂亮', '叫 是', '月 号', '学生 同学'].map(x => new Set(x.split(' ')))
+const alike = (a: string, b: string) => a.includes(b) || b.includes(a) || ALIKE.some(s => s.has(a) && s.has(b))
 
-const itemKinds = (i: Item) => {
-  const w = words(i.w), n = w.flatMap(x => x.s).length
-  const k = ['hear', 'pick', 'speak']
-  if (i.pic) k.push('scene', 'scene')
-  // Splitting māma into two tiles with the same character teaches nothing.
-  if (w.length > 1 || (n > 1 && new Set(w[0]!.h).size === n)) k.push('build')
-  if (n > 1 && n < 5) k.push('melody')
-  if (w.length > 1) k.push('build', 'hbuild')
-  return k
+export const isWord = (i: Item) => words(i.w).length === 1
+
+type Known = { w: Word; item?: Item; at: number; g: string; tier: number }
+/** Every word of the course, with the topic and group that teach it. `until` has what is known by each topic and `main` the part to be learnt, without words that are there for their sound. */
+const lexicon = kept((topics: Topic[]) => {
+  const m = new Map<string, Known>()
+  topics.forEach((t, at) => { for (const i of t.items) if (!i.same && isWord(i)) {
+    const w = words(i.w)[0]!, tier = t.groups[i.g]?.[1] ?? 1, old = m.get(w.h)
+    if (!old || tier < old.tier) m.set(w.h, { w, item: i, at, g: t.id + i.g, tier })
+  } })
+  topics.forEach((t, at) => { for (const i of t.items) for (const w of words(i.w)) if (!m.has(w.h)) m.set(w.h, { w, at, g: '', tier: 2 }) })
+  const list = [...m.values()]
+  return { get: (h: string) => m.get(h), until: topics.map((_, n) => list.filter(k => k.at <= n)), main: topics.map((_, n) => list.filter(k => k.at <= n && k.tier === 1)) }
+})
+
+const CLOSE = ['b p', 'd t', 'g k h', 'j q x', 'zh ch sh z c s r', 'n l', 'm f'].map(x => x.split(' '))
+const parts = (syl: string) => { const [, a, b, t] = /^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw]?)(.*)(\d)$/.exec(syl)!; return [a!, b!, t!] as const }
+/** 0 is the same sound. A different tone is the smallest step, then a sister consonant or -n against -ng. */
+const far = (a: Word, b: Word) => {
+  if (a.s.length !== b.s.length) return 99
+  const y = written(b).split(' ')
+  return written(a).split(' ').reduce((n, x, k) => {
+    const [i1, f1, t1] = parts(x), [i2, f2, t2] = parts(y[k]!)
+    return n + (i1 === i2 ? 0 : CLOSE.some(g => g.includes(i1) && g.includes(i2)) ? 1 : 2) + (f1 === f2 ? 0 : f1.replace(/ng$/, 'n') === f2.replace(/ng$/, 'n') ? 1 : f1[0] === f2[0] ? 1.5 : 2.5) + (t1 === t2 ? 0 : .5)
+  }, 0)
 }
 
-export function concepts(t: Topic): Concept[] {
+/** What can be asked about a concept, by skill. Each skill is a ladder of steps and each step a list of equivalent kinds.
+ *  `x3` is the exercise number 3 written by hand in the topic. `read` replaces listening when there is no sound. */
+export type Family = 'form' | 'listen' | 'read' | 'vocab' | 'sound'
+export type Concept = { c: string; tier: number; ways: Partial<Record<Family, string[][]>> }
+export const kindsOf = (c: Concept) => [...new Set(Object.values(c.ways).flat(2))]
+
+const syllables = (i: Item) => words(i.w).flatMap(x => x.s).length
+const withWord = (t: Topic, h: string) => t.items.filter(i => !i.same && !isWord(i) && words(i.w).some(w => w.h === h))
+
+/** Questions about theory and about dialogues stay in the topic files, but no round deals them. */
+export const concepts = kept((t: Topic): Concept[] => {
   const m = new Map<string, Concept>()
+  const byHand = (k: string, id: string) => t.exercises.flatMap((e, n) => e.k === k && (e.k === 'gap' ? e.ask : e.c) === id ? ['x' + n] : [])
   for (const i of t.items) {
     if (i.same) continue
-    m.set(i.id, { c: `${t.id}:${i.id}`, tier: t.groups[i.g]?.[1] ?? 1, kinds: itemKinds(i) })
+    const n = syllables(i), sound = [[...(n > 1 && n < 5 ? ['melody'] : []), 'speak']], gaps = byHand('gap', i.id), h = words(i.w)[0]!.h
+    m.set(i.id, {
+      c: `${t.id}:${i.id}`, tier: t.groups[i.g]?.[1] ?? 1,
+      ways: isWord(i)
+        ? { vocab: [['hear', 'pick', ...(i.pic ? ['scene', 'scene'] : [])], ...(!LOOSE.has(h) && withWord(t, h).length ? [['use']] : [])], sound }
+        : { form: [gaps.length ? gaps : ['gap'], ['build'], byHand('turn', i.id)], listen: [['words'], ['hgap'], ['hbuild']], read: [['hear']], sound },
+    })
   }
-  for (const s of t.tones_syl) m.set('tn_' + s, { c: `${t.id}:tn_${s}`, tier: 1, kinds: ['tone'] })
+  for (const s of t.tones_syl) m.set('tn_' + s, { c: `${t.id}:tn_${s}`, tier: 1, ways: { sound: [['tone']] } })
   t.exercises.forEach((e, n) => {
-    const c = m.get(e.c) ?? { c: `${t.id}:${e.c}`, tier: e.c.startsWith('son_') ? 2 : 1, kinds: [] }
-    c.kinds.push('x' + n)
+    if (e.k !== 'hear') return
+    const c = m.get(e.c) ?? { c: `${t.id}:${e.c}`, tier: 2, ways: { sound: [[]] } }
+    c.ways.sound![0]!.push('x' + n)
     m.set(e.c, c)
   })
   return [...m.values()]
-}
+})
 
-const PLAY = { hear: 'Escucha. ¿Qué significa?', scene: 'Escucha y toca lo que pide', build: '¿Cómo lo dirías?', hbuild: 'Escucha y móntalo', speak: 'Ahora dilo tú', melody: '¿Qué melodía tiene?', tone: '¿Qué tono suena?' }
-
+const PLAY = { hear: 'Escucha. ¿Qué significa?', scene: 'Escucha y toca lo que pide', build: '¿Cómo lo dirías?', hbuild: 'Escucha y monta la frase', turn: 'Cambia la frase', speak: 'Ahora dilo tú', melody: '¿Qué melodía tiene?', tone: '¿Qué tono suena?' }
 const READ = { hear: '¿Qué significa?', scene: 'Toca lo que pide', melody: '¿Qué tonos lleva?' }
 /** Kinds that need no ears. The loose syllables are only sound, so they wait for another moment. */
-export const readable = (t: Topic, kind: string) => kind[0] === 'x' ? t.exercises[Number(kind.slice(1))]!.k !== 'hear' : !['tone', 'hbuild', 'speak'].includes(kind)
+export const readable = (t: Topic, kind: string) => kind[0] === 'x' ? t.exercises[Number(kind.slice(1))]!.k !== 'hear' : !['tone', 'speak', 'words', 'hgap', 'hbuild'].includes(kind)
 
-export function make(t: Topic, concept: Concept, kind: string, r: Rnd, mute = false): Ex {
+/** `all` gives the words to choose decoys from; `not` is a sentence to avoid because it has just been seen. */
+export function make(t: Topic, concept: Concept, kind: string, r: Rnd, { mute = false, all = [t], not }: { mute?: boolean; all?: Topic[]; not?: string } = {}): Ex {
   const id = concept.c.slice(t.id.length + 1)
   const get = (x: string) => t.items.find(i => i.id === x)!
   const base = { c: concept.c, topic: t.id }
@@ -75,6 +114,35 @@ export function make(t: Topic, concept: Concept, kind: string, r: Rnd, mute = fa
     const o = shuffle(opts.map((x, i) => [x, i] as const), r)
     return { opts: o.map(x => x[0]), right: o.findIndex(x => x[1] === right) }
   }
+  const lex = lexicon(all), here = all.indexOf(t), known = lex.until[here]!, main = lex.main[here]!
+  /** Tiles that do not belong: never a word of the answer, one that sounds like it or one that would do as well. */
+  const spare = (taken: Word[], n: number) => {
+    const out: Word[] = []
+    for (const k of [...shuffle(main.filter(k => k.at === here), r), ...shuffle(main, r)]) {
+      if (out.length >= n) break
+      if (!LOOSE.has(k.w.h) && ![...taken, ...out].some(w => alike(w.h, k.w.h) || said(w) === said(k.w) || written(w) === written(k.w))) out.push(k.w)
+    }
+    return out
+  }
+  /** The sentence with a hole and its Spanish: only one of the four words says that. */
+  const gapOf = (item: Item, hole: number) => {
+    const w = words(item.w)[hole]!, home = lex.get(w.h), gloss = (i?: Item) => new Set((i?.es ?? '').toLowerCase().split(/[,;/()]/).map(x => x.trim()).filter(Boolean))
+    const mine = gloss(home?.item), out: Word[] = []
+    const fits = (k: Known) => !LOOSE.has(k.w.h) && !words(item.w).some(x => x.h === k.w.h) && ![w, ...out].some(x => alike(x.h, k.w.h) || written(x) === written(k.w)) && ![...gloss(k.item)].some(x => mine.has(x))
+    for (const k of [...shuffle(known.filter(k => home?.g && k.g === home.g), r), ...shuffle(main.filter(k => k.at === here), r), ...shuffle(main, r)]) if (out.length < 3 && fits(k)) out.push(k.w)
+    return { kind: 'choose' as const, title: 'Completa la frase', es: item.es, hint: item.hint, gap: { item, hole }, ...mixed([w, ...out].map(x => ({ w: [x] })), 0), answer: item }
+  }
+  /** Places of the words worth asking for: with meaning of their own, better if the course teaches them. */
+  const holes = (item: Item) => {
+    const ws = words(item.w).map((w, i) => [w, i] as const), full = ws.filter(([w]) => !LOOSE.has(w.h)), best = full.filter(([w]) => lex.get(w.h)?.item && !/nombres$/.test(lex.get(w.h)!.g))
+    return (best.length ? best : full.length ? full : ws).map(x => x[1])
+  }
+  /** Words that are not in the sentence, closest in sound first. */
+  const echoes = (item: Item, w: Word, taken: Word[]) => {
+    const ws = words(item.w), text = [` ${ws.map(said).join(' ')} `, ` ${ws.map(written).join(' ')} `]
+    return known.filter(k => k.w.s.length === w.s.length && !ws.some(x => x.h === k.w.h) && !text.some(x => x.includes(` ${said(k.w)} `) || x.includes(` ${written(k.w)} `)) && !taken.some(x => x.h === k.w.h || written(x) === written(k.w)))
+      .map(k => [far(w, k.w) + (k.tier - 1) * .4 + r() * .8, k.w] as const).sort((a, b) => a[0] - b[0]).map(x => x[1])
+  }
 
   if (kind[0] === 'x') {
     const e = t.exercises[Number(kind.slice(1))]!
@@ -82,11 +150,14 @@ export function make(t: Topic, concept: Concept, kind: string, r: Rnd, mute = fa
       const item = get(e.ask)
       return { ...base, kind: 'choose', type: 'gap', title: 'Completa la frase', es: e.es, gap: { item, hole: e.hole }, ...mixed(e.opts.map(w => ({ w: [w] })), e.right), why: e.why, answer: item }
     }
-    if (e.k === 'quiz') return { ...base, kind: 'choose', type: 'quiz', title: e.q, ...mixed(e.opts.map(text => ({ text })), 0), why: e.why, answer: e.say ? get(e.say) : undefined }
     if (e.k === 'hear') return { ...base, kind: 'choose', type: 'sound', title: '¿Qué sílaba suena?', sound: { a: t.syls[e.syl]! }, ...mixed(e.opts.map(text => ({ text })), 0), why: e.why }
-    if (e.k === 'dialog') return { ...base, kind: 'choose', type: 'dialog', title: e.q, dialogue: t.dialogues.find(d => d.id === e.d)!, ...mixed(e.opts.map(text => ({ text })), 0), why: e.why }
-    const h = get(e.heard)
-    return { ...base, kind: 'choose', type: 'reply', title: 'Te dicen esto. ¿Qué respondes?', ...cue(h), ...mixed(e.opts.map(o => ({ w: words(get(o).w) })), 0), why: e.why, answer: get(e.opts[0]!) }
+    if (e.k === 'turn') {
+      const item = get(e.c), units = words(item.w), left = units.map(w => w.h), extra: Word[] = []
+      for (const w of [...words(e.from), ...e.with]) if (![...left, ...extra.map(x => x.h)].includes(w.h)) extra.push(w)
+      extra.push(...spare([...units, ...words(e.from), ...extra], 2 - extra.length))
+      return { ...base, kind: 'build', type: 'turn', title: PLAY.turn, es: e.do, from: e.from, tiles: shuffle([...units, ...extra], r), accept: [item.zh, ...item.ok], size: units.length, answer: item }
+    }
+    throw new Error(`${concept.c}: ${e.k} is not dealt in rounds`)
   }
 
   if (kind === 'tone') {
@@ -94,10 +165,29 @@ export function make(t: Topic, concept: Concept, kind: string, r: Rnd, mute = fa
     return { ...base, kind: 'choose', type: 'tone', title: PLAY.tone, sound: { a: t.syls[syl + n]! }, bare: syl, opts: [1, 2, 3, 4].map(x => ({ tones: [x], text: ['Alto', 'Sube', 'Baja y sube', 'Cae'][x - 1] })), right: n - 1 }
   }
 
-  const item = get(id)
+  const item = get(id), ws = words(item.w)
+  if (kind === 'gap') return { ...base, type: 'gap', ...gapOf(item, one(holes(item), r)) }
+  if (kind === 'use') {
+    const list = withWord(t, ws[0]!.h), other = list.filter(i => i.id !== not), s = one(other.length ? other : list, r)
+    return { ...base, type: 'use', ...gapOf(s, words(s.w).findIndex(w => w.h === ws[0]!.h)) }
+  }
+  if (kind === 'hgap') {
+    const hole = one(holes(item), r), w = ws[hole]!, near = echoes(item, w, []), out: Word[] = []
+    for (const x of [...near, ...spare(ws, 9)]) if (out.length < 3 && !out.some(o => o.h === x.h || written(o) === written(x))) out.push(x)
+    return { ...base, kind: 'choose', type: 'hgap', title: 'Escucha. ¿Qué palabra falta?', sound: soundOf(item), gap: { item, hole }, ...mixed([w, ...out].map(x => ({ w: [x] })), 0), answer: item }
+  }
+  if (kind === 'words') {
+    const uniq = ws.filter((w, i) => ws.findIndex(x => x.h === w.h) === i), full = uniq.filter(w => !LOOSE.has(w.h))
+    const mine = [...shuffle(full, r), ...shuffle(uniq.filter(w => LOOSE.has(w.h)), r)].slice(0, Math.max(2, Math.min(4, full.length))), size = mine.length < 3 ? 6 : 8, out: Word[] = []
+    for (let turn = 0; out.length < size - mine.length && turn < 12; turn++) { const x = echoes(item, mine[turn % mine.length]!, out)[0]; if (x) out.push(x) }
+    if (out.length < size - mine.length) out.push(...spare([...ws, ...out], size - mine.length - out.length))
+    const tiles = shuffle([...mine, ...out], r)
+    return { ...base, kind: 'words', type: 'words', title: '¿Qué palabras has oído?', sound: soundOf(item), tiles, right: tiles.map(w => mine.includes(w)), answer: item }
+  }
+
   const others = (n: number, ok: (i: Item) => boolean) => {
     const pool = t.items.filter(i => i.id !== id && !i.same && i.zh !== item.zh && !item.ok.includes(i.zh) && !i.ok.includes(item.zh) && ok(i))
-    const near = pool.filter(i => i.g === item.g || (words(i.w).length > 1) === (words(item.w).length > 1))
+    const near = pool.filter(i => i.g === item.g || isWord(i) === isWord(item))
     const out: Item[] = []
     for (const i of [...shuffle(near.filter(x => x.g === item.g), r), ...shuffle(near.filter(x => x.g !== item.g), r), ...shuffle(pool, r)])
       if (out.length < n && !out.some(o => o.zh === i.zh || label(o) === label(i) || heard(o) === heard(i))) out.push(i)
@@ -122,21 +212,10 @@ export function make(t: Topic, concept: Concept, kind: string, r: Rnd, mute = fa
     return { ...base, kind: 'choose', type: 'melody', title: titles.melody, ...(mute ? { es: item.es, hint: item.hint } : cue(item)), bare: bare(item), ...mixed(opts, 0), answer: item }
   }
   if (kind === 'build' || kind === 'hbuild') {
-    const ws = words(item.w), whole = ws.length > 1
-    const units: Word[] = whole ? ws : ws.flatMap(cut)
-    const have = new Set(units.map(u => u.h))
-    const extra: Word[] = []
-    const others = shuffle(t.items.filter(i => !i.same && (whole || words(i.w).flatMap(x => x.s).length > 1)).flatMap(i => whole ? words(i.w) : words(i.w).flatMap(cut)), r)
-    const sounds = new Set(units.map(u => u.p.toLowerCase()))
-    for (const w of others) {
-      if (extra.length >= Math.max(2, 5 - units.length)) break
-      if (have.has(w.h) || sounds.has(w.p.toLowerCase())) continue
-      have.add(w.h); sounds.add(w.p.toLowerCase()); extra.push(w)
-    }
+    const ear = kind === 'hbuild'
     return {
-      ...base, kind: 'build', type: kind, title: kind === 'hbuild' ? PLAY.hbuild : PLAY.build,
-      sound: kind === 'hbuild' ? soundOf(item) : undefined, es: kind === 'build' ? item.es : undefined, hint: kind === 'build' ? item.hint : undefined,
-      tiles: shuffle([...units, ...extra], r), accept: kind === 'hbuild' ? [item.zh] : [item.zh, ...item.ok], size: units.length, answer: item,
+      ...base, kind: 'build', type: kind, title: PLAY[kind], ...(ear ? { sound: soundOf(item) } : { es: item.es, hint: item.hint }),
+      tiles: shuffle([...ws, ...spare(ws, Math.max(2, 5 - ws.length))], r), accept: ear ? [item.zh] : [item.zh, ...item.ok], size: ws.length, answer: item,
     }
   }
   const list = [item, ...others(kind === 'hear' ? 2 : 3, differ)]
@@ -144,39 +223,64 @@ export function make(t: Topic, concept: Concept, kind: string, r: Rnd, mute = fa
   return { ...base, kind: 'choose', type: 'pick', title: '¿Cómo se dice?', es: item.es, hint: item.hint, ...mixed(list.map(i => ({ w: words(i.w), py: i.py })), 0), answer: item }
 }
 
-/** One tile per syllable. 儿 joins the syllable before it when it is only an -r ending (diǎnr), and has its own in nǚ'ér. */
-const cut = (w: Word): Word[] => {
-  const h = w.h.length > w.s.length ? w.h.match(/.儿?/g)! : [...w.h]
-  return w.s.map((s, i) => ({ h: h[i]!, p: s, s: [s], t: [w.t[i]!] }))
-}
+/** The order of a round. It opens with something to read, because browsers stay silent until the first touch. */
+const ROUND: Family[] = ['form', 'vocab', 'listen', 'form', 'listen', 'sound', 'form', 'listen', 'vocab', 'form']
+const QUIET: Family[] = ['form', 'vocab', 'read', 'form', 'form', 'read', 'form', 'vocab', 'read', 'form']
+/** The step to ask: the nearest one below that exists. */
+const rung = (steps: string[][], n: number) => { for (let k = Math.min(n, steps.length - 1); k >= 0; k--) if (steps[k]!.length) return steps[k]!; return steps.find(s => s.length) ?? [] }
+/** Where a new sentence starts: around the level, now and then one step up or down. */
+const start = (level: number, r: Rnd) => Math.min(2, Math.max(0, Math.round(level / 6 + (r() - .5) * 1.6)))
+const without = (kinds: string[], ...drop: (string | undefined)[]) => { const rest = kinds.filter(k => !drop.includes(k)); return rest.length ? rest : kinds }
 
-export function round(topics: Topic[], cards: Map<string, Card>, now: number, r: Rnd, size = 10, mute = false): Ex[] {
-  const all = topics.flatMap(t => concepts(t).map(x => ({ ...x, kinds: mute ? x.kinds.filter(k => readable(t, k)) : x.kinds, t, topic: t.id }))).filter(x => x.kinds.length)
-  const by = new Map(all.map(x => [x.c, x]))
-  let prev = '', out: Ex[] = []
-  let spoken = 0
-  for (const c of choose(all, cards, now, size, r)) {
-    const x = by.get(c)!, last = cards.get(c)?.last
-    let kinds = [...x.kinds]
-    const drop = (f: (k: string) => boolean) => { const rest = kinds.filter(k => !f(k)); if (rest.length) kinds = rest }
-    drop(k => k === last || k === prev)
-    // Saying it aloud needs a quiet room: once per round is enough.
-    if (spoken) drop(k => k === 'speak')
-    const k = one(kinds, r)
-    if (k === 'speak') spoken++
-    prev = k
-    out.push(make(x.t, x, k, r, mute))
+export type Options = { size?: number; mute?: boolean; level?: Level; all?: Topic[] }
+export function round(topics: Topic[], cards: Map<string, Card>, now: number, r: Rnd, { size = 10, mute = false, level = START, all = topics }: Options = {}): Ex[] {
+  const pool = topics.flatMap(t => concepts(t).map(x => ({ ...x, t, topic: t.id })))
+  type Row = typeof pool[number]
+  const by = new Map(pool.map(x => [x.c, x])), used = new Set<string>(), turns = new Map<string, number>()
+  const take = (list: Row[], n: number, fresh: number) => n > 0 ? choose(list.filter(x => !used.has(x.c)), cards, now, n, r, fresh, turns).map(c => { used.add(c); return by.get(c)! }) : []
+  const order = Array.from({ length: size }, (_, i) => (mute ? QUIET : ROUND)[i % 10]!), count = (f: Family) => order.filter(x => x === f).length
+  const deal = (x: Row, kind: string) => make(x.t, x, kind, r, { mute, all })
+  const hand: Record<Family, Ex[]> = { form: [], listen: [], read: [], vocab: [], sound: [] }
+
+  // The scarce ones choose first.
+  const sounds = pool.filter(x => x.ways.sound).map(x => ({ ...x, kinds: x.ways.sound![0]!.filter(k => !mute || readable(x.t, k)) }))
+  for (let n = count('sound'); n > 0; n--) {
+    // Mostly loose syllables; words and sentences take their turn to be said aloud or drawn.
+    const dice = r(), want = (k: string) => dice < .45 ? k === 'tone' || k[0] === 'x' : dice < .75 ? k === 'speak' : k === 'melody'
+    const list = sounds.filter(x => x.kinds.some(want)), [x] = take(list.length ? list : sounds.filter(x => x.kinds.length), 1, 0)
+    if (x) { const ks = x.ways.sound![0]!; hand.sound.push(deal(x, one(ks.some(want) ? ks.filter(want) : ks, r))) }
   }
-  // Browsers stay silent until the first touch, so the round opens with something to read.
-  const quiet = out.findIndex(e => e.kind !== 'scene' && e.kind !== 'speak' && !('sound' in e && e.sound) && !('dialogue' in e && e.dialogue))
-  if (quiet > 0) [out[0], out[quiet]] = [out[quiet]!, out[0]!]
-  return out
+  let prev = ''
+  for (const x of take(pool.filter(x => x.ways.vocab), count('vocab'), 1)) {
+    const card = cards.get(x.c), k = one(without(rung(x.ways.vocab!, card?.next.vocab ?? 0).filter(k => !mute || readable(x.t, k)), card?.last, prev), r)
+    prev = k; hand.vocab.push(deal(x, k))
+  }
+  for (const x of take(pool.filter(x => x.ways.listen), count('listen'), 1)) hand.listen.push(deal(x, one(rung(x.ways.listen!, cards.get(x.c)?.next.listen ?? start(level.listen, r)), r)))
+  for (const x of take(pool.filter(x => x.ways.read), count('read'), 1)) hand.read.push(deal(x, 'hear'))
+  // Only some sentences can be transformed, so those places look among them.
+  const steps = Array.from({ length: count('form') }, () => start(level.form, r)), top = steps.filter(x => x === 2).length
+  const form = (x: Row, n: number) => deal(x, one(rung(x.ways.form!, n), r))
+  const turned = take(pool.filter(x => x.ways.form?.[2]!.length), top, 1).map(x => form(x, cards.get(x.c)?.next.form === 0 ? 0 : 2))
+  const low = steps.filter(x => x < 2)
+  hand.form = shuffle([...turned, ...take(pool.filter(x => x.ways.form), steps.length - turned.length, turned.length ? 0 : 1).map((x, i) => form(x, cards.get(x.c)?.next.form ?? low[i] ?? 1))], r)
+
+  return order.flatMap(f => hand[f].splice(0, 1))
 }
 
 /** The same question for the other mode when the sound is switched in the middle of a round. Nothing when it only exists as sound. */
 export function adapt(topics: Topic[], e: Ex, r: Rnd, mute: boolean): Ex | undefined {
-  if (mute && e.kind !== 'speak' && !('sound' in e && e.sound)) return e
+  if (mute ? e.kind !== 'speak' && !('sound' in e && e.sound) : !e.read) return e
   const t = topics.find(x => x.id === e.topic)!, c = concepts(t).find(x => x.c === e.c)!
-  const kinds = mute ? c.kinds.filter(k => readable(t, k)) : c.kinds
-  if (kinds.length) return make(t, c, mute && kinds.includes(e.type) ? e.type : one(kinds, r), r, mute)
+  const go = (kind: string) => make(t, c, kind, r, { mute, all: topics })
+  if (e.kind === 'speak' && mute || e.type === 'tone' || e.type === 'sound') return
+  if (e.type === 'melody' || c.ways.vocab) return go(e.type)
+  return go(mute ? 'hear' : one(c.ways.listen!.slice(0, 2).flat(), r))
+}
+
+/** What to ask when a miss comes back later in the round: a word returns inside another sentence, the rest as it was. */
+export function retry(topics: Topic[], e: Ex, r: Rnd, mute: boolean): Ex {
+  const t = topics.find(x => x.id === e.topic)!, c = concepts(t).find(x => x.c === e.c)!
+  if (!['hear', 'pick', 'scene', 'use'].includes(e.type) || !c.ways.vocab?.[1]) return e
+  const x = make(t, c, 'use', r, { mute, all: topics, not: e.answer?.id })
+  return x.answer?.id === e.answer?.id ? make(t, c, 'hear', r, { mute, all: topics }) : x
 }

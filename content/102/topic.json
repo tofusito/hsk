@@ -127,7 +127,19 @@
   {"k": "dialog", "c": "d_mesa", "d": "d_mesa", "q": "¿Qué no come la segunda voz?", "opts": ["Pescado", "Huevo", "Fruta"], "why": "wǒ bù chī yú: no como pescado."},
   {"k": "dialog", "c": "d_mesa", "d": "d_mesa", "q": "¿Qué le ofrecen al final?", "opts": ["Huevo", "Pescado", "Hot pot"], "why": "jīdàn es huevo."},
   {"k": "dialog", "c": "d_equipo", "d": "d_equipo", "q": "¿A quién le dan las gracias?", "opts": ["A varias personas", "A una amiga", "A la abuela"], "why": "Dice nǐmen."},
-  {"k": "reply", "c": "d_equipo", "heard": "xiexieni", "opts": ["bukeqi", "l_adios", "x_mama"], "why": "A xièxie se responde bú kèqi."}
+  {"k": "reply", "c": "d_equipo", "heard": "xiexieni", "opts": ["bukeqi", "l_adios", "x_mama"], "why": "A xièxie se responde bú kèqi."},
+  {"k": "turn", "c": "x_novemos", "from": "我们/wǒmen 看/kàn 。", "do": "Dilo en negativo"},
+  {"k": "turn", "c": "x_nochi", "from": "我/wǒ 吃/chī 鱼/yú 。", "do": "Dilo en negativo"},
+  {"k": "turn", "c": "x_nogusta", "from": "我/wǒ 喜欢/xǐhuan 可乐/kělè 。", "do": "Dilo en negativo"},
+  {"k": "turn", "c": "x_huevo", "from": "我/wǒ 不/bù 吃/chī 鸡蛋/jīdàn 。", "do": "Di que sí"},
+  {"k": "turn", "c": "x_noclase", "from": "他们/tāmen 现在/xiànzài 上课/shàngkè 。", "do": "Dilo en negativo"},
+  {"k": "turn", "c": "x_baba", "from": "爸爸/bàba 休息/xiūxi 。", "do": "Dilo en negativo"},
+  {"k": "turn", "c": "x_tamen", "from": "他们/tāmen 爬山/páshān 。", "do": "Di que les gusta"},
+  {"k": "turn", "c": "x_gusta_gato", "from": "妈妈/māma 不/bù 喜欢/xǐhuan 猫/māo 。", "do": "Di que sí"},
+  {"k": "turn", "c": "xiexienimen", "from": "谢谢/xièxie 你/nǐ ！", "do": "Da las gracias a varios", "with": ["您/nín"]},
+  {"k": "turn", "c": "x_siji", "from": "司机/sījī 休息/xiūxi 。", "do": "Di que es ahora"},
+  {"k": "turn", "c": "x_pashan", "from": "我/wǒ 爬山/páshān 。", "do": "Dilo de ti y los demás", "with": ["他们/tāmen"]},
+  {"k": "turn", "c": "x_futbol", "from": "爸爸/bàba 不/bú 看/kàn 足球/zúqiú 。", "do": "Di que sí"}
 ],
 "tones_syl": ["ba", "zhi", "shi", "you", "yan", "wen"]
 }

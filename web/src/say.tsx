@@ -52,7 +52,10 @@ function useInk(ref: React.RefObject<HTMLElement | null>, active: boolean, marks
 /** Punctuation stays with the word before it when the sentence wraps. */
 const joined = (w: Piece[]) => w.reduce<Piece[][]>((l, x) => { if (typeof x === 'string' && l.length) l.at(-1)!.push(x); else l.push([x]); return l }, [])
 
-export function Say({ item, size = 'm', light, hide, hole, fill, className = '' }: { item: Item; size?: 's' | 'm' | 'l' | 'xl'; light?: boolean; hide?: boolean; hole?: number; fill?: Word; className?: string }) {
+/** What Say needs of an item: a sentence that only exists to be changed has no recording. */
+export type Spoken = Pick<Item, 'w' | 'a' | 'm'>
+
+export function Say({ item, size = 'm', light, hide, hole, fill, className = '' }: { item: Spoken; size?: 's' | 'm' | 'l' | 'xl'; light?: boolean; hide?: boolean; hole?: number; fill?: Word; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null), playing = usePlaying()
   useInk(ref, playing === item.a || playing === slow(item.a), item.m)
   let k = -1, last: number | undefined

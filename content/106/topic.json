@@ -111,7 +111,20 @@
   {"k": "dialog", "c": "d_madre", "d": "d_madre", "q": "¿Por qué la madre habla tan bien?", "opts": ["Es profesora de chino", "Es china", "Vive en Pekín"], "why": "Hànyǔ lǎoshī."},
   {"k": "reply", "c": "d_cocina", "heard": "l_sabes", "opts": ["l_poco", "l_muy", "l_profe"], "why": "Preguntan si sabes."},
   {"k": "reply", "c": "d_gato", "heard": "l_como", "opts": ["l_mao", "l_muy", "l_poco"], "why": "Preguntan cómo se dice."},
-  {"k": "reply", "c": "d_madre", "heard": "l_ytu", "opts": ["l_lomio", "l_mao", "l_muy"], "why": "Preguntan si hablas chino."}
+  {"k": "reply", "c": "d_madre", "heard": "l_ytu", "opts": ["l_lomio", "l_mao", "l_muy"], "why": "Preguntan si hablas chino."},
+  {"k": "turn", "c": "x_escribir", "from": "弟弟/dìdi 写/xiě 自己/zìjǐ 的/de 名字/míngzi 。", "do": "Di que sabe hacerlo"},
+  {"k": "turn", "c": "x_cocino", "from": "我/wǒ 不/bú 会/huì 做/zuò 饭/fàn 。", "do": "Di que sí sabes"},
+  {"k": "turn", "c": "x_annahabla", "from": "安娜/Ānnà 说/shuō 汉语/Hànyǔ 。", "do": "Di que sabe hacerlo"},
+  {"k": "turn", "c": "x_mamacocina", "from": "妈妈/māma 会/huì 做/zuò 日本/Rìběn 菜/cài 。", "do": "Dilo en negativo"},
+  {"k": "turn", "c": "x_wanges", "from": "王明/WángMíng 会/huì 说/shuō 西班牙语/Xībānyáyǔ 。", "do": "Hazlo pregunta"},
+  {"k": "turn", "c": "x_comoleer", "from": "你/nǐ 的/de 名字/míngzi 怎么/zěnme 写/xiě ？", "do": "Pregunta cómo se lee"},
+  {"k": "turn", "c": "x_comohacer", "from": "我/wǒ 会/huì 做/zuò 火锅/huǒguō 。", "do": "Pregunta cómo se prepara", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_noricoo", "from": "我/wǒ 做/zuò 的/de 菜/cài 很/hěn 好吃/hǎochī 。", "do": "Di que no está rico"},
+  {"k": "turn", "c": "x_cafemalo", "from": "咖啡/kāfēi 很/hěn 热/rè 。", "do": "Di que no lo está"},
+  {"k": "turn", "c": "x_patorico", "from": "北京/Běijīng 烤鸭/kǎoyā 不/bù 好吃/hǎochī 。", "do": "Di que está muy rico"},
+  {"k": "turn", "c": "l_sabes", "from": "你/nǐ 会/huì 做/zuò 饭/fàn 。", "do": "Hazlo pregunta"},
+  {"k": "turn", "c": "x_estecaracter", "from": "我/wǒ 会/huì 写/xiě 大/dà 字/zì 。", "do": "Dilo en negativo"},
+  {"k": "turn", "c": "x_papahabla", "from": "你/nǐ 爸爸/bàba 会/huì 说/shuō 三/sān 国/guó 话/huà 。", "do": "Pregunta cuántos idiomas habla", "with": ["吗/ma"]}
 ],
 "tones_syl": ["xie", "hao", "zuo", "du"]
 }

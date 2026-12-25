@@ -112,7 +112,19 @@
   {"k": "dialog", "c": "d_comida", "d": "d_comida", "q": "¿Qué come la segunda voz?", "opts": ["Pato asado", "Hot pot", "Pescado"], "why": "kǎoyā es pato asado."},
   {"k": "dialog", "c": "d_grupo", "d": "d_grupo", "q": "¿De dónde son?", "opts": ["De España", "De Estados Unidos", "De China"], "why": "Xībānyá rén: españoles."},
   {"k": "reply", "c": "d_presenta", "heard": "x_quellamas", "opts": ["x_anna", "x_soyes", "x_alumnos"], "why": "Preguntan el nombre: wǒ jiào…"},
-  {"k": "reply", "c": "d_comida", "heard": "x_quecomes", "opts": ["l_pato", "l_si", "x_soyes"], "why": "La respuesta ocupa el sitio de shénme."}
+  {"k": "reply", "c": "d_comida", "heard": "x_quecomes", "opts": ["l_pato", "l_si", "x_soyes"], "why": "La respuesta ocupa el sitio de shénme."},
+  {"k": "turn", "c": "x_sonalumnos", "from": "他们/tāmen 是/shì 学生/xuésheng 。", "do": "Hazlo pregunta"},
+  {"k": "turn", "c": "x_noes", "from": "他/tā 是/shì 中国/Zhōngguó 人/rén 。", "do": "Dilo en negativo"},
+  {"k": "turn", "c": "x_anna_usa", "from": "安娜/Ānnà 是/shì 美国/Měiguó 人/rén 。", "do": "Hazlo pregunta"},
+  {"k": "turn", "c": "x_pescado", "from": "你/nǐ 吃/chī 鱼/yú 。", "do": "Hazlo pregunta"},
+  {"k": "turn", "c": "x_gatos", "from": "你/nǐ 喜欢/xǐhuan 猫/māo 。", "do": "Hazlo pregunta"},
+  {"k": "turn", "c": "x_quecomes", "from": "你/nǐ 吃/chī 鱼/yú 。", "do": "Pregúntale qué come", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_quegusta", "from": "他/tā 喜欢/xǐhuan 猫/māo 。", "do": "Pregunta qué le gusta", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_mama_profe", "from": "妈妈/māma 不/bú 是/shì 老师/lǎoshī 。", "do": "Di que sí lo es"},
+  {"k": "turn", "c": "x_platano", "from": "熊猫/xióngmāo 吃/chī 香蕉/xiāngjiāo 。", "do": "Dilo en negativo"},
+  {"k": "turn", "c": "x_alumnos", "from": "我/wǒ 是/shì 学生/xuésheng 。", "do": "Dilo de ti y los demás", "with": ["他们/tāmen"]},
+  {"k": "turn", "c": "x_queveis", "from": "你们/nǐmen 看/kàn 猫/māo 。", "do": "Pregunta qué miran", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_quellamas", "from": "你/nǐ 叫/jiào 安娜/Ānnà 。", "do": "Pregúntale cómo se llama", "with": ["吗/ma"]}
 ],
 "tones_syl": ["xu", "qi", "si", "ci"]
 }

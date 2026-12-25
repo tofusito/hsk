@@ -3,11 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Icon } from './art'
 import { playFile, stop } from './audio'
 import { Book, Login } from './book'
-import { Build, Choose, Mute, Scene, Speak, useOpening } from './play'
+import { Build, Choose, Mute, Scene, Speak, useOpening, Words } from './play'
 import { flipMute, isMute, useMute } from './prefs'
-import { adapt, concepts, make, round, type Ex } from './round'
+import { adapt, concepts, make, retry, round, type Ex } from './round'
 import { Sheet } from './sheet'
-import { answer, cards, sync, topics, useStatus } from './store'
+import { answer, cards, level, sync, topics, useStatus } from './store'
 
 type Step = { e: Ex; again?: boolean }
 
@@ -15,6 +15,7 @@ function Stage({ s, onDone, onNext }: { s: Step; onDone: () => void; onNext: (ok
   const [res, setRes] = useState<{ ok: boolean; note?: string }>(), calm = useReducedMotion(), panel = useRef<HTMLDivElement>(null)
   const { e } = s
   useOpening(e)
+  if (import.meta.env.VITE_TEST) Object.assign(window, { ex: e })
   useEffect(() => { panel.current?.querySelector('h1')?.focus({ preventScroll: true }) }, [])
   const done = useCallback((ok: boolean, note?: string) => {
     if (!s.again) answer(e.c, e.type, ok)
@@ -28,7 +29,7 @@ function Stage({ s, onDone, onNext }: { s: Step; onDone: () => void; onNext: (ok
   return <motion.section ref={panel} className="panel" initial={{ transform: calm ? 'translateY(0px)' : 'translateY(10px)', opacity: 0 }} animate={{ transform: 'translateY(0px)', opacity: 1 }} exit={{ opacity: 0, transition: { duration: .1 } }} transition={{ duration: .26, ease: [.23, 1, .32, 1] }}>
     <div className="panel-in"><div className="page">
       {s.again && <p className="text-center text-[15px] font-semibold text-ink-red">Otra vez</p>}
-      {e.kind === 'choose' ? <Choose e={e} done={done} answered={answered} /> : e.kind === 'scene' ? <Scene e={e} done={done} answered={answered} /> : e.kind === 'build' ? <Build e={e} done={done} answered={answered} /> : <Speak e={e} done={done} />}
+      {e.kind === 'choose' ? <Choose e={e} done={done} answered={answered} /> : e.kind === 'scene' ? <Scene e={e} done={done} answered={answered} /> : e.kind === 'build' ? <Build e={e} done={done} answered={answered} /> : e.kind === 'words' ? <Words e={e} done={done} answered={answered} /> : <Speak e={e} done={done} />}
     </div></div>
     {res && <Sheet ok={res.ok} pic={e.kind === 'scene'} item={e.answer} note={res.note} why={e.why} next={() => onNext(res.ok)} />}
   </motion.section>
@@ -55,11 +56,11 @@ const forced = (): Step[] | undefined => {
   if (!import.meta.env.VITE_TEST || !location.hash) return
   return decodeURIComponent(location.hash.slice(1)).split(',').map(x => {
     const [id, kind] = x.split('/') as [string, string], t = topics.find(y => id.startsWith(y.id + ':'))!
-    return { e: make(t, concepts(t).find(c => c.c === id)!, kind, rnd, isMute()) }
+    return { e: make(t, concepts(t).find(c => c.c === id)!, kind, rnd, { mute: isMute(), all: topics }) }
   })
 }
 const scope = (topic?: string) => topic ? topics.filter(t => t.id === topic) : topics
-const deal = (topic?: string): Step[] => forced() ?? round(scope(topic), cards, Date.now(), rnd, 10, isMute()).map(e => ({ e }))
+const deal = (topic?: string): Step[] => forced() ?? round(scope(topic), cards, Date.now(), rnd, { mute: isMute(), level, all: topics }).map(e => ({ e }))
 
 export function App() {
   const [only, setOnly] = useState<string>(), [steps, setSteps] = useState(() => deal()), [at, setAt] = useState(0), [run, setRun] = useState(0)
@@ -72,7 +73,7 @@ export function App() {
   const flip = () => {
     stop(); flipMute()
     const mute = isMute(), from = mute && !answered.current ? at : at + 1
-    const used = new Set(steps.map(x => x.e.c)), spare = round(scope(only), cards, Date.now(), rnd, 30, mute).filter(e => !used.has(e.c))
+    const used = new Set(steps.map(x => x.e.c)), spare = round(scope(only), cards, Date.now(), rnd, { size: 30, mute, level, all: topics }).filter(e => !used.has(e.c))
     const rest = steps.slice(from).flatMap((x): Step[] => {
       const e = adapt(topics, x.e, rnd, mute)
       if (e) return [{ ...x, e }]
@@ -85,7 +86,7 @@ export function App() {
   const next = (ok: boolean) => {
     if (!s) return
     if (!s.again) setLog(l => [...l, { e: s.e, ok }])
-    if (!ok && !s.again) setSteps(l => [...l, { e: s.e, again: true }])
+    if (!ok && !s.again) setSteps(l => [...l, { e: retry(topics, s.e, rnd, isMute()), again: true }])
     if (at + 1 >= steps.length && (ok || s.again)) void sync()
     setAt(at + 1)
   }

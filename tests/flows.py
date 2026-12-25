@@ -6,44 +6,56 @@ def ck(name, ok, info=""):
     print("PASS" if ok else "FAIL", name, info); ok or bad.append(name)
 def watch(c):
     g=c.new_page(); g.on("pageerror",lambda e: ck("page error",False,str(e))); return g
+def order(x):
+    """The tiles, in order, that make an accepted sentence."""
+    def go(left, used):
+        if not left: return used
+        for i,t in enumerate(x["tiles"]):
+            if i not in used and left.startswith(t["h"]):
+                r=go(left[len(t["h"]):],used+[i])
+                if r: return r
+    return next(r for a in x["accept"] if (r:=go(a,[])))
 def solve(g, seen):
-    """Answers once; returns what happened. Remembers the right option for the repeat."""
+    """Answers once, one right and one wrong in turns; the repeats always right. Returns what happened."""
     g.locator(".panel h1").wait_for(); g.wait_for_timeout(420)
-    again=g.get_by_text("Otra vez",exact=True).count()>0
-    t=g.locator(".panel h1").inner_text()
-    if t=="Ahora dilo tú": g.get_by_role("button",name="Suena bien, seguir").click(); return "speak",again,True
-    things=g.locator(".thing"); opts=g.locator(".panel .opt"); kind="scene" if things.count() else "choose" if opts.count() else "build"
+    x=g.evaluate("()=>window.ex"); kind=x["kind"]; again=g.get_by_text("Otra vez",exact=True).count()>0
+    if again:
+        c,item=seen.pop(0)
+        if x["c"]!=c: ck(f"{tag} the repeat is about the same thing",False,(c,x["c"]))
+        if x["type"]=="use" and x["answer"]["id"]==item: ck(f"{tag} the word comes back in another sentence",False,item)
+    if kind=="speak": g.get_by_role("button",name="Suena bien, seguir").click(); return kind,again,True
+    good=again or solve.n%2==0; solve.n+=not again
     if kind=="build":
-        g.locator("[aria-label=Fichas] button").first.click(); g.wait_for_timeout(300); g.get_by_role("button",name="Comprobar").click()
-    else:
-        l=things if kind=="scene" else opts
-        want=seen.pop(0) if again else 0
-        l.nth(want).click()
+        todo=order(x) if good else order(x)[:1]
+        for i in todo: g.locator("[aria-label=Fichas] > *").nth(i).click(); g.wait_for_timeout(260)
+    elif kind=="words":
+        for i,r in enumerate(x["right"]):
+            if r==good: g.locator("[aria-label=Palabras] button").nth(i).click()
+    else: g.locator(".thing" if kind=="scene" else ".panel .opt").nth(x["right"] if good else (x["right"]+1)%2).click()
+    if kind in("build","words"): g.get_by_role("button",name="Comprobar").click()
     st=g.locator("[role=status]"); st.wait_for(); g.wait_for_timeout(450)
     ok=st.inner_text().startswith("Bien")
-    if kind=='build' and again: seen.pop(0)
-    if kind=='build' and not ok and not again: seen.append(0)
-    if kind!="build" and not ok and not again:
-        r=g.evaluate("""()=>{const a=[...document.querySelectorAll('.thing')];if(a.length)return a.findIndex(x=>x.querySelector('.bg-good'));return [...document.querySelectorAll('.panel .opt')].findIndex(x=>x.className.includes('--color-good'))}""")
-        seen.append(r)
-    box=st.bounding_box(); cut=g.evaluate("()=>{const s=document.querySelector('[role=status]').getBoundingClientRect(),p=document.querySelector('.panel').getBoundingClientRect();return Math.round(-Math.min(s.top-60,innerHeight-s.bottom+1))}")
+    if ok!=good: ck(f"{tag} the answer is judged well",False,(x["c"],x["type"],good))
+    if not ok and not again: seen.append((x["c"],x.get("answer",{}).get("id")))
+    cut=g.evaluate("()=>{const s=document.querySelector('[role=status]').getBoundingClientRect();return Math.round(-Math.min(s.top-60,innerHeight-s.bottom+1))}")
     if cut>1: cuts.append((kind,cut))
-    if (kind,ok) not in shots: shots.add((kind,ok)); g.screenshot(path=f"/tmp/shots/f-sheet-{tag}-{kind}-{'ok' if ok else 'no'}.png")
+    if (x["type"],ok) not in shots: shots.add((x["type"],ok)); g.screenshot(path=f"/tmp/shots/f-sheet-{tag}-{x['type']}-{'ok' if ok else 'no'}.png")
     g.get_by_role("button",name="Seguir").click()
     return kind,again,ok
+solve.n=0
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"])
     ctx=[]
     S={"m":(390,844),"l":(1180,820)}
     for tag,(w,h) in (S if part=='rounds' else {}).items():
         c=b.new_context(viewport={"width":w,"height":h},has_touch=True); g=watch(c); ctx.append((c,g)); shots=set(); cuts=[]
-        g.goto(U); seen=[]; n=0; first=0; fails=0; repeats=0; rep_ok=0; reps_c=0
+        g.goto(U); seen=[]; n=0; first=0; fails=0; repeats=0; rep_ok=0
         while g.get_by_role("button",name="Otra ronda").count()==0 and n<25:
             k,again,ok=solve(g,seen); n+=1; first+=not again; fails+=(not again and not ok); repeats+=again
-            if again and k in("choose","scene"): reps_c+=1; rep_ok+=ok
+            rep_ok+=again and ok
             g.wait_for_timeout(350)
         ck(f"{tag} round: 10 questions, each miss repeated once", first==10 and repeats==fails, (first,fails,repeats))
-        ck(f"{tag} repeat accepts the answer shown", rep_ok==reps_c, (rep_ok,reps_c))
+        ck(f"{tag} repeat accepts the answer shown", rep_ok==repeats, (rep_ok,repeats))
         ck(f"{tag} sheet fits in the panel", not cuts, cuts)
         g.wait_for_timeout(500); g.screenshot(path=f"/tmp/shots/f-end-{tag}.png")
         g.get_by_role("button",name="Abrir el temario").click(); g.wait_for_timeout(2200)

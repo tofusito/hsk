@@ -38,12 +38,17 @@ Chinese is written as `characters/pinyin`, one block per word, punctuation apart
 | `k` | Asks | Fields |
 | --- | --- | --- |
 | `gap` | Fill the gap | `ask`, `hole` (word position), `opts`, `es` |
+| `turn` | Transform a sentence: "ask where", "make it negative" | `c` (the sentence that results, an item), `from` (the sentence to change), `do` (what to do, in Spanish), `with` (extra tiles that tempt) |
 | `quiz` | A question about a note | `q`, `opts`, `say` |
 | `hear` | Which syllable is it | `syl`, `opts` |
 | `dialog` | A question about a dialogue | `d`, `q`, `opts` |
 | `reply` | What do you answer | `heard`, `opts` (items) |
 
 `why` is the explanation shown afterwards.
+
+Rounds deal `gap`, `turn` and `hear`, plus everything generated from words and sentences. `quiz`, `dialog` and `reply` are checked and kept, but no round asks them.
+
+A sentence can often be ordered in more than one way. List every correct one in `ok`: rounds accept them when the question is in Spanish, and only the one that was heard when it is by ear. Give each `turn` a `do` that leaves one possible answer.
 
 ## Voices
 

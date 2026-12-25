@@ -224,7 +224,7 @@ def build(pack, n, redo=(), check=False):
     ex = []
     for k, e in enumerate(src["exercises"]):
         w = f"exercise {k} {e['k']}"
-        if len(set(e["opts"])) != len(e["opts"]): err.append(w + ": repeated option")
+        if len(set(e.get("opts", []))) != len(e.get("opts", [])): err.append(w + ": repeated option")
         if e["k"] == "gap":
             ref(e["ask"], w)
             if e["ask"] not in by: continue
@@ -237,10 +237,22 @@ def build(pack, n, redo=(), check=False):
             for o in os_:
                 if o["h"] not in words | seen: err.append(f"{w}: {o['h']} has not been taught")
             e = {**e, "opts": os_, "right": right[0] if right else 0}
+        if e["k"] == "turn":
+            ref(e["c"], w)
+            if e["c"] not in by: continue
+            goal = [x["h"] for x in by[e["c"]]["w"] if not isinstance(x, str)]
+            start, more = tokens(e["from"]), [tokens(o)[0] for o in e.get("with", [])]
+            tones(start); [tones([x]) for x in more]; [x.pop("_v") for x in start + more if not isinstance(x, str)]
+            have = [x["h"] for x in start if not isinstance(x, str)]
+            if have == goal or len(goal) < 2: err.append(w + ": nothing to change")
+            for h in have + [o["h"] for o in more]:
+                if h not in words | seen: err.append(f"{w}: {h} has not been taught")
+            if set(goal) & {o["h"] for o in more}: err.append(w + ": `with` repeats a word of the answer")
+            e = {"k": "turn", "c": e["c"], "from": start, "do": e["do"], "with": more}
         if e["k"] == "reply": [ref(o, w) for o in e["opts"] + [e["heard"]]]
         if e["k"] == "dialog" and e["d"] not in dl: err.append(w + ": unknown dialogue")
         if e["k"] == "quiz" and e["c"] not in nid: err.append(w + ": unknown note")
-        if e["k"] not in ("gap", "quiz", "hear", "dialog", "reply"): err.append(w + ": unknown kind")
+        if e["k"] not in ("gap", "quiz", "hear", "dialog", "reply", "turn"): err.append(w + ": unknown kind")
         if "say" in e: ref(e["say"], w)
         ex.append(e)
     if err: print("ERRORS\n" + "\n".join(err)); sys.exit(1)

@@ -118,7 +118,19 @@
   {"k": "dialog", "c": "d_amiga", "d": "d_amiga", "q": "¿De dónde es Ana?", "opts": ["De España", "De China", "De Estados Unidos"], "why": "Xībānyá rén."},
   {"k": "dialog", "c": "d_profes", "d": "d_profes", "q": "¿Quién es amigo del abuelo?", "opts": ["El profesor de quien pregunta", "Wang Ming", "Un compañero de clase"], "why": "yéye de péngyou."},
   {"k": "reply", "c": "d_paraguas", "heard": "x_paraguas", "opts": ["x_esmio", "x_companeros", "x_quepais"], "why": "shéi de pide un dueño: wǒ de."},
-  {"k": "reply", "c": "d_amiga", "heard": "l_pais", "opts": ["l_espana", "l_amiga", "x_esmio"], "why": "Preguntan por el país."}
+  {"k": "reply", "c": "d_amiga", "heard": "l_pais", "opts": ["l_espana", "l_amiga", "x_esmio"], "why": "Preguntan por el país."},
+  {"k": "turn", "c": "x_quienson", "from": "他们/tāmen 是/shì 同学/tóngxué 。", "do": "Pregunta quiénes son", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_quienpez", "from": "她/tā 吃/chī 鱼/yú 。", "do": "Pregunta quién", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_quepais", "from": "他们/tāmen 是/shì 中国/Zhōngguó 人/rén 。", "do": "Pregunta de qué país son", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_cascos", "from": "我/wǒ 喜欢/xǐhuan 她/tā 的/de 耳机/ěrjī 。", "do": "Al revés: a ella le gustan los tuyos"},
+  {"k": "turn", "c": "x_yotu", "from": "我/wǒ 吃/chī 火锅/huǒguō 。", "do": "Añade «¿y tú?»", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_padres", "from": "爸爸/bàba 休息/xiūxi 。", "do": "Añade «¿y mamá?»", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_papadeana", "from": "我/wǒ 爸爸/bàba 是/shì 司机/sījī 。", "do": "Dilo del padre de Ana"},
+  {"k": "turn", "c": "x_esmio", "from": "是/shì 你/nǐ 的/de 。", "do": "Di que es tuyo", "with": ["他/tā"]},
+  {"k": "turn", "c": "x_paraguas", "from": "雨伞/yǔsǎn 是/shì 我/wǒ 的/de 。", "do": "Pregunta de quién es", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_companeros", "from": "他们/tāmen 是/shì 同学/tóngxué 。", "do": "Dilo de ti y los demás"},
+  {"k": "turn", "c": "l_pais", "from": "她/tā 是/shì 西班牙/Xībānyá 人/rén 。", "do": "Pregunta de qué país es", "with": ["吗/ma"]},
+  {"k": "turn", "c": "x_juntos", "from": "我们/wǒmen 学习/xuéxí 汉语/Hànyǔ 。", "do": "Di que lo hacéis juntos"}
 ],
 "tones_syl": ["shi", "zhi", "fan", "wen"]
 }

@@ -128,7 +128,14 @@
   {"k": "dialog", "c": "d_clase", "d": "d_clase", "q": "¿A quién saluda la primera voz?", "opts": ["A varias personas", "A una sola", "A nadie, se despide"], "why": "Dice nǐmen."},
   {"k": "dialog", "c": "d_clase", "d": "d_clase", "q": "¿Qué pasa ahora?", "opts": ["Empieza la clase", "Termina la clase", "Hay un descanso"], "why": "shàng kè es empezar la clase. xià kè, terminarla."},
   {"k": "dialog", "c": "d_ventana", "d": "d_ventana", "q": "¿Qué ve la segunda voz?", "opts": ["Nieve", "Un avión", "Un gato"], "why": "xuě es nieve."},
-  {"k": "reply", "c": "d_perdon", "heard": "x_perdon", "opts": ["x_nopasa", "nimenhao", "x_xiuxi"], "why": "A duìbuqǐ se responde méi guānxi."}
+  {"k": "reply", "c": "d_perdon", "heard": "x_perdon", "opts": ["x_nopasa", "nimenhao", "x_xiuxi"], "why": "A duìbuqǐ se responde méi guānxi."},
+  {"k": "turn", "c": "x_xiuxi", "from": "你们/nǐmen 现在/xiànzài 休息/xiūxi 。", "do": "Dilo de ti"},
+  {"k": "turn", "c": "x_leo", "from": "我/wǒ 看/kàn ， 你/nǐ 读/dú 。", "do": "Al revés: mira el otro y lees tú"},
+  {"k": "turn", "c": "x_ditu", "from": "你/nǐ 看/kàn 地图/dìtú 。", "do": "Dilo de usted", "with": ["你们/nǐmen"]},
+  {"k": "turn", "c": "x_mapa", "from": "您/nín 看/kàn 地图/dìtú 。", "do": "Díselo a varios amigos", "with": ["你/nǐ"]},
+  {"k": "turn", "c": "x_du", "from": "我/wǒ 现在/xiànzài 读/dú ！", "do": "Pídeselo a varios amigos", "with": ["您/nín"]},
+  {"k": "turn", "c": "nimenhao", "from": "你/nǐ 好/hǎo ！", "do": "Saluda a varios", "with": ["您/nín"]},
+  {"k": "turn", "c": "ninhao", "from": "你/nǐ 好/hǎo ！", "do": "Saluda de usted", "with": ["你们/nǐmen"]}
 ],
 "tones_syl": ["ma", "a", "o", "e", "yi", "wu", "yu"]
 }

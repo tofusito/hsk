@@ -18,6 +18,7 @@ export type Note = { id: string; title: string; tag?: string; pg?: number; tab?:
 export type Dialogue = { id: string; title: string; sum: string; tag?: string; pg?: number; lines: [string, string][] }
 export type Authored =
   | { k: 'gap'; c: string; ask: string; hole: number; opts: Word[]; right: number; es: string; why?: string }
+  | { k: 'turn'; c: string; from: Piece[]; do: string; with: Word[] }
   | { k: 'quiz'; c: string; q: string; opts: string[]; say?: string; why: string }
   | { k: 'hear'; c: string; syl: string; opts: string[]; why: string }
   | { k: 'dialog'; c: string; d: string; q: string; opts: string[]; why: string }
@@ -34,3 +35,6 @@ export type Entry = { id: string; files: string[] }
 
 export const words = (w: Piece[]) => w.filter((x): x is Word => typeof x !== 'string')
 export const tonesOf = (i: Item) => words(i.w).flatMap(x => x.t)
+/** Tones as written: a mark over the vowel, or none. What is said can differ (see Word.t). */
+export const mark = (s: string) => { const m = s.normalize('NFD'); return m.includes('\u0304') ? 1 : m.includes('\u0301') ? 2 : m.includes('\u030c') ? 3 : m.includes('\u0300') ? 4 : 5 }
+export const plain = (s: string) => s.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '').normalize('NFC').toLowerCase()

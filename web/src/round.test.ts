@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { adapt, concepts, make, readable, round, type Ex } from './round'
-import { choose, fold, WAIT, type Answer } from './srs'
+import { adapt, concepts, isWord, kindsOf, make, readable, retry, round, type Ex } from './round'
+import { choose, fold, level, START, WAIT, type Answer } from './srs'
 import { merge } from './packs'
-import { words, type Part, type Topic } from './types'
+import { mark, plain, words, type Item, type Part, type Topic } from './types'
 
 // The public topics on their own and, on a machine that has it, with the private overlay on top.
 const part = (d: string, n: string): Part[] => existsSync(`${d}/${n}/data.json`) ? [JSON.parse(readFileSync(`${d}/${n}/data.json`, 'utf8'))] : []
@@ -24,46 +24,67 @@ test('every recording of the public topics is in the repository', () => {
 // Tens of thousands of checks: a plain comparison is a lot faster than one expect() each.
 const same = (got: unknown, want: unknown, at: string) => { if (got !== want) throw new Error(`${at}: got ${got}, expected ${want}`) }
 
-test.each(sets.flatMap(([name, topics]) => topics.map(t => [name, t.id, t] as const)))('%s, topic %s: every exercise that can appear is solvable and has one right answer', (_, _id, t) => {
+/** Syllables with tone, as written and as said, to look for a word inside a sentence by ear. */
+const sung = (i: Item, how: 'said' | 'written') => ' ' + words(i.w).flatMap(w => w.s.map((x, k) => plain(x) + (how === 'written' ? mark(x) : w.t[k] === 6 ? 3 : w.t[k]))).join(' ') + ' '
+const ears = (e: Ex) => e.kind === 'speak' || !!('sound' in e && e.sound)
+
+test.each(sets.flatMap(([name, topics]) => topics.map(t => [name, t.id, t, topics] as const)))('%s, topic %s: every exercise that can appear is solvable and has one right answer', (_, _id, t, topics) => {
   let made = 0
-  for (const c of concepts(t)) for (const k of new Set(c.kinds)) for (let s = 1; s < 25; s++) for (const mute of readable(t, k) ? [false, true] : [false]) {
-    const e = make(t, c, k, rng(s * 7919), mute), at = `${c.c} ${k}${mute ? ' mute' : ''}`
+  for (const c of concepts(t)) for (const k of kindsOf(c)) for (let s = 1; s < 25; s++) for (const mute of readable(t, k) ? [false, true] : [false]) {
+    const e = make(t, c, k, rng(s * 7919), { mute, all: topics }), at = `${c.c} ${k}${mute ? ' mute' : ''}`
     made++
-    if (mute) same(e.kind !== 'speak' && !('sound' in e && e.sound), true, at)
+    if (mute) same(ears(e), false, at)
     if (e.kind === 'choose') {
       const o = e.opts.map(x => JSON.stringify([x.es, x.hint, x.text, x.tones, x.w?.map(w => w.h)]))
       same(new Set(o).size, o.length, at)
       same(o.length > 1 && e.right >= 0 && e.right < o.length, true, at)
+      if (e.gap) {
+        same(e.opts[e.right]!.w![0]!.h, words(e.gap.item.w)[e.gap.hole]!.h, at)
+        if (k[0] !== 'x') same(o.length, 4, at)
+        if (k === 'hgap') for (const x of e.opts) if (x.w![0]!.h !== e.opts[e.right]!.w![0]!.h) same(plain(x.py ?? x.w![0]!.p) + x.w![0]!.s.map(mark) === plain(e.opts[e.right]!.w![0]!.p) + e.opts[e.right]!.w![0]!.s.map(mark), false, at)
+      }
     } else if (e.kind === 'scene') {
       same(e.things.length, 4, at)
       same(new Set(e.things.map(i => i.py)).size, 4, at)
       same(e.things[e.right], e.answer, at)
+    } else if (e.kind === 'words') {
+      const mine = e.right.filter(Boolean).length, all = words(e.answer!.w).map(w => w.h)
+      same(new Set(e.tiles.map(w => w.h)).size, e.tiles.length, at)
+      same(e.tiles.length, mine < 3 ? 6 : 8, at)
+      same(mine >= Math.min(2, new Set(all).size) && mine <= 4, true, at)
+      e.tiles.forEach((w, i) => {
+        same(all.includes(w.h), e.right[i], at)
+        // what is not in the sentence cannot be heard in it either
+        if (!e.right[i]) for (const how of ['said', 'written'] as const) same(sung(e.answer!, how).includes(sung({ w: [w] } as Item, how)), false, `${at} ${w.h}`)
+      })
     } else if (e.kind === 'build') {
-      const tiles = e.tiles.map(x => x.h)
+      const tiles = e.tiles.map(x => x.h), mine = words(e.answer!.w).map(w => w.h)
       const spell = (s: string): boolean => !s || tiles.some(x => s.startsWith(x) && spell(s.slice(x.length)))
       same(spell(e.accept[0]!), true, at)
       // a word can come twice in the sentence, but no decoy repeats one of its words
-      const ws = words(e.answer!.w), mine = ws.length > 1 ? ws.map(w => w.h) : ws[0]!.h.match(ws[0]!.h.length > ws[0]!.s.length ? /.儿?/g : /./g)!
       same(tiles.length - new Set(tiles).size, mine.length - new Set(mine).size, at)
       same(tiles.length > e.size, true, at)
+      if (e.type === 'turn') same(words(e.from!).map(w => w.h).join('') !== e.accept[0], true, at)
     }
   }
   expect(made).toBeGreaterThan(1000)
 }, 60_000)
 
-test.each(sets)('%s: a round has ten different concepts and opens without sound', (_, topics) => {
-  for (let s = 1; s < 60; s++) {
-    const r = round(topics, new Map(), T0, rng(s * 104729))
+const FAMILY: Record<string, string> = { gap: 'form', build: 'form', turn: 'form', words: 'listen', hgap: 'listen', hbuild: 'listen', hear: 'vocab', pick: 'vocab', scene: 'vocab', use: 'vocab', tone: 'sound', sound: 'sound', melody: 'sound', speak: 'sound' }
+const tally = (l: Ex[]) => { const n: Record<string, number> = {}; for (const e of l) { const f = FAMILY[e.type] ?? 'theory'; n[f] = (n[f] ?? 0) + 1 } return n }
+test.each(sets)('%s: a round is ten different concepts: 4 to form, 3 to listen, 2 words, 1 of tones or voice, and opens without sound', (_, topics) => {
+  for (const scope of [topics, ...topics.map(t => [t])]) for (let s = 1; s < (scope.length > 1 ? 60 : 8); s++) {
+    const r = round(scope, new Map(), T0, rng(s * 104729), { all: topics })
     expect(new Set(r.map(e => e.c)).size).toBe(10)
-    expect('sound' in r[0]! && r[0].sound).toBeFalsy()
-    expect(r.filter(e => e.kind === 'speak').length).toBeLessThan(3)
+    expect(ears(r[0]!)).toBe(false)
+    expect(tally(r)).toEqual({ form: 4, listen: 3, vocab: 2, sound: 1 })
+    if (scope.length > 9) expect(new Set(r.map(e => e.topic)).size).toBe(10)
   }
 }, 60_000)
 
 test.each(sets)('%s: without sound there are still ten questions and none needs ears, also when switching halfway', (_, topics) => {
-  const ears = (e: Ex) => e.kind === 'speak' || !!('sound' in e && e.sound)
   for (let s = 1; s < 60; s++) {
-    const r = rng(s * 104729), out = round(topics, new Map(), T0, r, 10, true)
+    const r = rng(s * 104729), out = round(topics, new Map(), T0, r, { mute: true })
     expect(new Set(out.map(e => e.c)).size).toBe(10)
     expect(out.some(ears)).toBe(false)
     for (const e of round(topics, new Map(), T0, r)) {
@@ -71,8 +92,37 @@ test.each(sets)('%s: without sound there are still ten questions and none needs 
       if (m) { expect(m.c).toBe(e.c); expect(ears(m)).toBe(false) }
       if (!ears(e)) expect(m).toBe(e)
     }
+    for (const e of out) { const m = adapt(topics, e, r, false)!; expect(m.c).toBe(e.c); if (e.read) expect(ears(m)).toBe(true) }
   }
 }, 60_000)
+
+test('sentences get harder when they go well and easier when they do not', () => {
+  const rounds = (l: typeof START, cards = new Map()) => Array.from({ length: 60 }, (_, s) => round(open, cards, T0, rng(s * 7907 + 1), { level: l })).flat()
+  const share = (l: Ex[], ...k: string[]) => l.filter(e => k.includes(e.type)).length / l.length
+  const low = rounds({ form: 0, listen: 0, vocab: 0 }), high = rounds({ form: 12, listen: 12, vocab: 12 })
+  expect(share(low, 'turn', 'hbuild')).toBe(0)
+  expect(share(high, 'turn', 'hbuild')).toBeGreaterThan(.4)
+  expect(share(high, 'gap', 'words')).toBe(0)
+  const log = (ok: boolean) => Array.from({ length: 20 }, (_, i): Answer => ({ id: String(i), at: T0 + i, c: 'x', k: 'build', ok }))
+  expect(level(log(true)).form).toBe(12)
+  expect(level(log(false)).form).toBe(0)
+  expect(level(log(true)).listen).toBe(START.listen)
+  // the same sentence climbs one step after each success and goes down after a miss
+  const next = (k: string, ok: boolean) => fold([{ ...a(T0, ok), k }]).get('x')!.next
+  expect([next('gap', true), next('build', true), next('turn', false), next('gap', false), next('hgap', true), next('hear', true)]).toEqual([{ form: 1 }, { form: 2 }, { form: 1 }, { form: 0 }, { listen: 2 }, { vocab: 1 }])
+})
+
+test('a missed word comes back inside a sentence, and each time in another one if there is', () => {
+  let seen = 0
+  for (const t of open) for (const c of concepts(t).filter(x => x.ways.vocab?.[1])) {
+    const r = rng(seen + 5), first = make(t, c, 'hear', r, { all: open }), again = retry(open, first, r, false)
+    expect([again.type, again.c]).toEqual(['use', c.c])
+    expect(isWord(again.answer!)).toBe(false)
+    expect(retry(open, again, r, false).answer!.id).not.toBe(again.answer!.id)
+    seen++
+  }
+  expect(seen).toBeGreaterThan(100)
+})
 
 test('failed comes back in minutes, known things wait longer each time', () => {
   expect(fold([a(T0, false)]).get('x')!.due).toBe(T0 + WAIT[0]!)

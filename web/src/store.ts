@@ -1,6 +1,6 @@
 /** Answers live on the device (IndexedDB) and are exchanged with the server when there is one. */
 import { useSyncExternalStore } from 'react'
-import { step, fold, type Answer, type Card } from './srs'
+import { fold, level as levelOf, rate, START, step, type Answer, type Card } from './srs'
 import { merge } from './packs'
 import type { Entry, Part, Topic } from './types'
 
@@ -8,6 +8,8 @@ type Row = Answer & { new?: 1 }
 let db: IDBDatabase | undefined
 const rows = new Map<string, Row>()
 export let cards = new Map<string, Card>()
+export let level = START
+const replay = () => { cards = fold(rows.values()); level = levelOf(rows.values()) }
 let since = 0
 export type Status = { pending: number; sync: 'ok' | 'off' | 'error' | 'login'; audio: number; total: number }
 let status: Status = { pending: 0, sync: 'off', audio: 0, total: 0 }
@@ -35,7 +37,7 @@ export async function open() {
     since = n ?? 0
     navigator.storage?.persist?.().catch(() => {})
   } catch { /* private window: progress stays in memory and on the server */ }
-  cards = fold(rows.values())
+  replay()
   put({ pending: pending().length })
 }
 
@@ -44,6 +46,7 @@ export function answer(c: string, k: string, ok: boolean) {
   const a: Row = { id: uid(), at: Date.now(), c, k, ok, new: 1 }
   rows.set(a.id, a)
   cards = new Map(cards).set(c, step(cards.get(c), a))
+  level = rate(level, a)
   save([a])
   put({ pending: pending().length })
   clearTimeout(timer)
@@ -72,7 +75,7 @@ export async function sync() {
       save(changed)
       more = got.more || pending().length > 0
     }
-    cards = fold(rows.values())
+    replay()
     put({ pending: pending().length, sync: 'ok' })
   } catch { put({ sync: 'off' }) } finally { busy = false }
 }
