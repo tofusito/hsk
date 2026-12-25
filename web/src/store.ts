@@ -26,7 +26,7 @@ function save(list: Row[]) {
 
 export async function open() {
   try {
-    const r = indexedDB.open('hsk1', 1)
+    const r = indexedDB.open('hsk', 1)
     r.onupgradeneeded = () => { r.result.createObjectStore('answers', { keyPath: 'id' }); r.result.createObjectStore('kv') }
     db = await done(r)
     const t = db.transaction(['answers', 'kv'])

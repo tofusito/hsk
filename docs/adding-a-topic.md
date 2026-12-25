@@ -1,9 +1,11 @@
 # Adding a topic
 
-1. Write `content/NN/topic.json`. Copy `content/01/topic.json` as a starting point.
+Folders are numbered by level and topic: `102` is HSK 1, topic 2. `NNN` below stands for that number.
+
+1. Write `content/NNN/topic.json`. Copy `content/101/topic.json` as a starting point.
 2. Get the human recordings for its words and syllables:
    `python3 tools/fetch_human.py word:水果 syl:ma1`
-3. Build it: `python3 tools/build_content.py NN`
+3. Build it: `python3 tools/build_content.py NNN`
 4. Play every exercise: `cd web && npm test`
 5. Before pushing: `python3 tools/check_public.py`
 
@@ -49,13 +51,13 @@ The builder needs `ffmpeg`, Python 3.12 with `numpy`, `sherpa-onnx` and `lameenc
 
 ## Private overlay
 
-Same shape, in `private/pack/NN/topic.json`, which git ignores. Leave out `title` and add `"tag"`, the label shown next to its content. It can use everything the public topic teaches.
+Same shape, in `private/pack/NNN/topic.json`, which git ignores. Leave out `title` and add `"tag"`, the label shown next to its content. It can use everything the public topic teaches.
 
 ```sh
-python3 tools/build_content.py --pack private/pack NN
+python3 tools/build_content.py --pack private/pack NNN
 ```
 
-On the server it goes to `/data/private/NN`, inside the data volume:
+On the server it goes to `/data/private/NNN`, inside the data volume:
 
 ```sh
 tar -C private/pack -c . | docker run --rm -i -v <volume>:/data alpine sh -c 'mkdir -p /data/private && tar -x -C /data/private'

@@ -10,6 +10,8 @@ import { KNOWN } from './srs'
 import { cards, topics, useStatus } from './store'
 import { tonesOf, words, type Block, type Item, type Note, type Topic } from './types'
 
+/** Topic 102 is the second topic of HSK 1. */
+const number = (t: Topic) => Number(t.id.slice(1))
 type View = { v: 'home' } | { v: 'topic'; id: string } | { v: 'tones' } | { v: 'listen' }
 const Tag = ({ of }: { of?: string }) => of ? <span className="rounded-full bg-soft px-2 py-0.5 font-sans text-[13px] leading-5 font-semibold text-mute">{of}</span> : null
 
@@ -28,7 +30,7 @@ export function Book({ close, practise }: { close: () => void; practise: (topic?
   useEffect(() => stop, [])
   const t = view.v === 'topic' ? topics.find(x => x.id === view.id) : undefined
   return <div ref={top} className="h-dvh overflow-y-auto bg-panel">
-    <Bar title={t ? `${Number(t.id)}. ${t.title.es}` : view.v === 'tones' ? 'Los tonos' : view.v === 'listen' ? 'Solo escuchar' : 'Temario'} back={view.v === 'home' ? undefined : home} close={close} />
+    <Bar title={t ? `${number(t)}. ${t.title.es}` : view.v === 'tones' ? 'Los tonos' : view.v === 'listen' ? 'Solo escuchar' : 'Temario'} back={view.v === 'home' ? undefined : home} close={close} />
     <main className="mx-auto max-w-[1080px] px-5 pt-5 pb-[max(3rem,env(safe-area-inset-bottom))]">
       {t ? <TopicView t={t} practise={() => practise(t.id)} /> : view.v === 'tones' ? <div className="space-y-10">{topics.flatMap(x => x.notes.filter(n => n.tab === 'tonos').map(n => <NoteView key={x.id + n.id} n={n} t={x} />))}</div> : view.v === 'listen' ? <Radio /> : <Home go={go} />}
     </main>
@@ -42,14 +44,14 @@ function Home({ go }: { go: (v: View) => void }) {
       <button type="button" className="opt flex items-center gap-4" onClick={() => go({ v: 'tones' })}><Tones t={[1, 2, 3, 4]} w={22} /><span className="flex-1 text-[18px] font-semibold">Los tonos</span><Icon n="go" s={20} /></button>
       <button type="button" className="opt flex items-center gap-4" onClick={() => go({ v: 'listen' })}><Icon n="ear" /><span className="flex-1 text-[18px] font-semibold">Solo escuchar</span><Icon n="go" s={20} /></button>
     </div>
-    <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">{topics.map(t => {
+    {[...new Set(topics.map(t => t.id[0]!))].map(level => <section key={level} className="mt-7"><h2 className="mb-3 text-[23px]">HSK {level}</h2><ul className="grid gap-2.5 sm:grid-cols-2">{topics.filter(t => t.id[0] === level).map(t => {
       const c = concepts(t), ok = c.filter(x => (cards.get(x.c)?.box ?? 0) >= KNOWN).length
       return <li key={t.id}><button type="button" className="opt flex items-center gap-4" onClick={() => go({ v: 'topic', id: t.id })}>
-        <span className="w-7 shrink-0 font-title text-[26px] font-semibold">{Number(t.id)}</span>
+        <span className="w-7 shrink-0 font-title text-[26px] font-semibold">{number(t)}</span>
         <span className="min-w-0 flex-1"><span className="block text-[19px] leading-6 font-semibold">{words(t.title.w).map(w => w.p).join(' ')}</span><span className="block text-[16px] leading-6 text-mute">{t.title.es}</span>
           <span className="mt-1.5 flex items-center gap-3"><span className="h-1 flex-1 overflow-hidden rounded-full bg-soft"><b className="fill block h-full rounded-full bg-good" style={{ transform: `scaleX(${ok / c.length})` }} /></span><span className="text-[14px] tabular-nums text-mute">{ok} de {c.length}</span></span></span>
         <Icon n="go" s={20} /></button></li>
-    })}</ul>
+    })}</ul></section>)}
     <div className="mt-8 space-y-1 text-[15px] leading-6 text-mute">
       <p>{st.sync === 'login' ? <Login /> : st.sync === 'ok' && !st.pending ? 'Progreso guardado y compartido.' : st.sync === 'error' ? 'El servidor no acepta el progreso. Está a salvo en este aparato.' : `Sin conexión con el servidor. ${st.pending === 1 ? 'Queda 1 respuesta' : `Quedan ${st.pending} respuestas`} por enviar.`}</p>
       <p>{st.total && st.audio >= st.total ? 'Todos los audios están en este aparato.' : `Audios en este aparato: ${st.audio} de ${st.total}.`}</p>

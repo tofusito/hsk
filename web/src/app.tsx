@@ -48,7 +48,7 @@ function End({ list, again, book }: { list: { e: Ex; ok: boolean }[]; again: () 
 }
 
 const rnd = Math.random
-/** Test builds only: #01:kafei/scene,01:nihao/hear deals exactly those exercises. */
+/** Test builds only: #101:kafei/scene,101:nihao/hear deals exactly those exercises. */
 const forced = (): Step[] | undefined => {
   if (!import.meta.env.VITE_TEST || !location.hash) return
   return decodeURIComponent(location.hash.slice(1)).split(',').map(x => {

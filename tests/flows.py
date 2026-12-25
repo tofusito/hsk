@@ -49,7 +49,7 @@ with sync_playwright() as p:
         g.get_by_role("button",name="Abrir el temario").click(); g.wait_for_timeout(2200)
         ck(f"{tag} progress shared", g.get_by_text("Progreso guardado y compartido.").count()==1)
         g.screenshot(path=f"/tmp/shots/f-home-{tag}.png",full_page=True)
-    count="""()=>new Promise(r=>{const o=indexedDB.open('hsk1');o.onsuccess=()=>{const q=o.result.transaction('answers').objectStore('answers').getAll();q.onsuccess=()=>r(q.result.length)}})"""
+    count="""()=>new Promise(r=>{const o=indexedDB.open('hsk');o.onsuccess=()=>{const q=o.result.transaction('answers').objectStore('answers').getAll();q.onsuccess=()=>r(q.result.length)}})"""
     if part=='rounds':
         c,g=ctx[0]; g.reload(); g.locator(".panel h1").wait_for(); g.wait_for_timeout(1500)
         ck("phone has the answers of both devices", g.evaluate(count)==20, g.evaluate(count))
@@ -82,18 +82,18 @@ with sync_playwright() as p:
     c.set_offline(False); g.evaluate("()=>dispatchEvent(new Event('online'))"); g.get_by_text("Progreso guardado y compartido.").wait_for(timeout=8000); ck("back online it is sent",True)
     c.close()
     # Microphone
-    c=b.new_context(viewport={"width":390,"height":844},permissions=["microphone"]); g=watch(c); g.goto(U+"/#01:x_xiuxi/speak"); g.get_by_role("button",name="Grabar").click(); g.get_by_text("Grabando").wait_for(); g.wait_for_timeout(1500); g.get_by_role("button",name="Terminar").click()
+    c=b.new_context(viewport={"width":390,"height":844},permissions=["microphone"]); g=watch(c); g.goto(U+"/#101:x_xiuxi/speak"); g.get_by_role("button",name="Grabar").click(); g.get_by_text("Grabando").wait_for(); g.wait_for_timeout(1500); g.get_by_role("button",name="Terminar").click()
     g.get_by_role("button",name="Oír tu voz").click(); g.wait_for_timeout(250); ck("records and plays back", g.get_by_role("button",name="Parar").count()>0); g.screenshot(path="/tmp/shots/f-mic.png"); c.close()
-    c=b.new_context(viewport={"width":390,"height":844}); g=watch(c); g.add_init_script("navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('no'))"); g.goto(U+"/#01:x_xiuxi/speak"); g.get_by_role("button",name="Grabar").click(); g.get_by_text("No hay permiso para el micrófono").wait_for(); ck("denied microphone explained",True); c.close()
+    c=b.new_context(viewport={"width":390,"height":844}); g=watch(c); g.add_init_script("navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('no'))"); g.goto(U+"/#101:x_xiuxi/speak"); g.get_by_role("button",name="Grabar").click(); g.get_by_text("No hay permiso para el micrófono").wait_for(); ck("denied microphone explained",True); c.close()
     # Expired session in front of the app: says so and offers the way back in
     c=b.new_context(viewport={"width":390,"height":844},service_workers="block"); g=watch(c); g.route("**/api/sync",lambda r: r.fulfill(status=302,headers={"location":"https://login.invalid/"})); g.goto(U); g.locator(".panel h1").wait_for()
     g.get_by_role("button",name="Temario").click(); g.get_by_text("Tu sesión ha caducado").wait_for(); g.screenshot(path="/tmp/shots/f-login.png"); g.get_by_role("link",name="Entrar otra vez").click(); g.locator(".panel h1").wait_for(); ck("expired session leads to sign-in and back", g.url.rstrip("/")==U, g.url); c.close()
     # A scene, right and wrong, at three sizes
     for tag,(w,h) in {"m":(390,844),"s":(320,568),"l":(1180,820)}.items():
-        c=b.new_context(viewport={"width":w,"height":h}); g=watch(c); g.goto(U+"/#01:huoguo/scene"); g.locator(".thing").first.wait_for(); g.locator(".thing").nth(3).click(); g.locator("[role=status]").wait_for(); g.wait_for_timeout(500); g.screenshot(path=f"/tmp/shots/g-scene-{tag}.png")
+        c=b.new_context(viewport={"width":w,"height":h}); g=watch(c); g.goto(U+"/#101:huoguo/scene"); g.locator(".thing").first.wait_for(); g.locator(".thing").nth(3).click(); g.locator("[role=status]").wait_for(); g.wait_for_timeout(500); g.screenshot(path=f"/tmp/shots/g-scene-{tag}.png")
         y=g.locator("[role=status]").bounding_box()["y"]; e=g.evaluate("()=>{const s=document.querySelector('[role=status]').getBoundingClientRect();return document.elementFromPoint(s.x+s.width/2,s.y+12)?.closest('[role=status]')!==null}"); ck(f"scene answer visible {tag}",e and y>50,y); c.close()
     # Reduced motion, build solved right
-    c=b.new_context(viewport={"width":320,"height":568},reduced_motion="reduce"); g=watch(c); g.goto(U+"/#01:x_feiji/build"); g.locator("[aria-label=Fichas]").wait_for()
+    c=b.new_context(viewport={"width":320,"height":568},reduced_motion="reduce"); g=watch(c); g.goto(U+"/#101:x_feiji/build"); g.locator("[aria-label=Fichas]").wait_for()
     for w in ["看","飞机"]:
         l=g.locator("[aria-label=Fichas] button").filter(has_text=w); 
         if l.count(): l.first.click(); g.wait_for_timeout(100)

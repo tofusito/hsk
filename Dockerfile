@@ -12,16 +12,16 @@ RUN apk add --no-cache musl-dev
 WORKDIR /s
 COPY server ./
 RUN CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked \
- && cargo build --release --locked && cp target/release/hsk1 /hsk1 && rm -rf target
+ && cargo build --release --locked && cp target/release/hsk /hsk && rm -rf target
 
 FROM alpine:3.23
 RUN adduser -D -u 1000 app && mkdir /data && chown app /data
-COPY --from=server /hsk1 /usr/local/bin/hsk1
+COPY --from=server /hsk /usr/local/bin/hsk
 COPY --from=web /w/web/dist /web
 COPY --from=web /w/content /content
-ENV HSK_ADDR=0.0.0.0:8080 HSK_DB=/data/hsk1.db HSK_PACKS=/content:/data/private HSK_WEB=/web
+ENV HSK_ADDR=0.0.0.0:8080 HSK_DB=/data/hsk.db HSK_PACKS=/content:/data/private HSK_WEB=/web
 USER app
 VOLUME /data
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 CMD ["hsk1", "health"]
-CMD ["hsk1"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 CMD ["hsk", "health"]
+CMD ["hsk"]

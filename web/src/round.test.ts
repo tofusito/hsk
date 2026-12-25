@@ -61,7 +61,7 @@ test('practising early does not postpone, and order of arrival does not matter',
 })
 
 test('overdue goes first but three new ones always fit', () => {
-  const all = Array.from({ length: 40 }, (_, i) => ({ c: 'c' + i, tier: 1, topic: '01' }))
+  const all = Array.from({ length: 40 }, (_, i) => ({ c: 'c' + i, tier: 1, topic: '101' }))
   const cards = fold(all.slice(0, 20).map((x, i) => a(T0 + i, false, x.c, x.c)))
   const got = choose(all, cards, T0 + DAY, 10, rng(5))
   expect(got.filter(c => cards.has(c)).sort()).toEqual(['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6'])

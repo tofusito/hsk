@@ -1,25 +1,25 @@
 use axum::{Router, body::Body, http::{Request, StatusCode}};
 use http_body_util::BodyExt;
-use hsk1::{Answer, SyncOut, app};
+use hsk::{Answer, SyncOut, app};
 use std::{fs, path::PathBuf};
 use tower::ServiceExt;
 
 fn setup(name: &str) -> (Router, PathBuf) {
-    let d = std::env::temp_dir().join(format!("hsk1-{name}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("hsk-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&d);
-    for p in ["pub/01/audio", "pub/02", "pub/art", "own/01/audio", "own/09", "web/assets"] {
+    for p in ["pub/101/audio", "pub/102", "pub/art", "own/101/audio", "own/109", "web/assets"] {
         fs::create_dir_all(d.join(p)).unwrap();
     }
     fs::write(d.join("web/index.html"), "shell").unwrap();
     fs::write(d.join("secret.txt"), "secret").unwrap();
-    for f in ["pub/01/data.json", "own/01/data.json", "own/09/data.json", "pub/01/audio/a.mp3", "own/01/audio/b.mp3"] {
+    for f in ["pub/101/data.json", "own/101/data.json", "own/109/data.json", "pub/101/audio/a.mp3", "own/101/audio/b.mp3"] {
         fs::write(d.join(f), f).unwrap();
     }
     (app(&d.join("x.db"), &[d.join("pub"), d.join("own"), d.join("missing")], &d.join("web")).unwrap(), d)
 }
 
 fn ev(id: &str) -> Answer {
-    Answer { id: id.into(), at: 1_780_000_000_000, c: "01:ni".into(), k: "choose".into(), ok: true }
+    Answer { id: id.into(), at: 1_780_000_000_000, c: "101:ni".into(), k: "choose".into(), ok: true }
 }
 
 async fn call(app: &Router, body: serde_json::Value) -> (StatusCode, Option<SyncOut>) {
@@ -71,12 +71,12 @@ async fn bad_input_is_rejected_whole() {
 #[tokio::test]
 async fn a_new_folder_is_a_new_topic_and_packs_add_up() {
     let (app, d) = setup("packs");
-    assert_eq!(text(&app, "/content/index.json").await, r#"[{"id":"01","files":["0/01/data.json","1/01/data.json"]}]"#);
-    fs::write(d.join("pub/02/data.json"), "two").unwrap();
-    assert!(text(&app, "/content/index.json").await.contains(r#"{"id":"02","files":["0/02/data.json"]}"#));
-    assert_eq!(text(&app, "/content/1/01/data.json").await, "own/01/data.json");
-    assert_eq!(text(&app, "/audio/01/audio/a.mp3").await, "pub/01/audio/a.mp3");
-    assert_eq!(text(&app, "/audio/01/audio/b.mp3").await, "own/01/audio/b.mp3");
+    assert_eq!(text(&app, "/content/index.json").await, r#"[{"id":"101","files":["0/101/data.json","1/101/data.json"]}]"#);
+    fs::write(d.join("pub/102/data.json"), "two").unwrap();
+    assert!(text(&app, "/content/index.json").await.contains(r#"{"id":"102","files":["0/102/data.json"]}"#));
+    assert_eq!(text(&app, "/content/1/101/data.json").await, "own/101/data.json");
+    assert_eq!(text(&app, "/audio/101/audio/a.mp3").await, "pub/101/audio/a.mp3");
+    assert_eq!(text(&app, "/audio/101/audio/b.mp3").await, "own/101/audio/b.mp3");
 }
 
 #[tokio::test]
@@ -86,9 +86,9 @@ async fn only_the_packs_are_reachable_and_a_miss_is_not_cached() {
         assert_ne!(text(&app, p).await, "secret", "{p}");
     }
     let get = async |p: &str| app.clone().oneshot(Request::get(p).body(Body::empty()).unwrap()).await.unwrap();
-    let miss = get("/audio/01/audio/none.mp3").await;
+    let miss = get("/audio/101/audio/none.mp3").await;
     assert_eq!((miss.status(), &miss.headers()["cache-control"]), (StatusCode::NOT_FOUND, &"no-store".parse().unwrap()));
-    assert!(get("/audio/01/audio/b.mp3").await.headers()["cache-control"].to_str().unwrap().contains("immutable"));
+    assert!(get("/audio/101/audio/b.mp3").await.headers()["cache-control"].to_str().unwrap().contains("immutable"));
     let login = get("/api/login").await;
     assert_eq!((login.status(), &login.headers()["location"]), (StatusCode::SEE_OTHER, &"/".parse().unwrap()));
     assert_eq!(text(&app, "/any/screen").await, "shell");

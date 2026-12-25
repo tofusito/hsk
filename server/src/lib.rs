@@ -138,14 +138,14 @@ struct Entry {
     files: Vec<String>,
 }
 
-/// Topics are folders named `01`, `02`... with a `data.json`. The same number in several packs is
+/// Topics are folders named `101`, `102`... (level, then topic) with a `data.json`. The same number in several packs is
 /// one topic in parts. Read on every request, so adding a folder is all it takes.
 fn index(packs: &[PathBuf]) -> Vec<Entry> {
     let mut all = BTreeMap::<String, Vec<String>>::new();
     for (n, pack) in packs.iter().enumerate() {
         for e in std::fs::read_dir(pack).into_iter().flatten().flatten() {
             let Ok(id) = e.file_name().into_string() else { continue };
-            if id.len() == 2 && id.bytes().all(|b| b.is_ascii_digit()) && e.path().join("data.json").is_file() {
+            if id.len() == 3 && id.bytes().all(|b| b.is_ascii_digit()) && e.path().join("data.json").is_file() {
                 all.entry(id.clone()).or_default().push(format!("{n}/{id}/data.json"));
             }
         }

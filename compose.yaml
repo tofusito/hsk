@@ -1,8 +1,8 @@
 # The app has no login of its own. Keep it on this machine or put a sign-in in front of it.
 services:
-  hsk1:
+  hsk:
     build: .
-    image: hsk1:latest
+    image: hsk:latest
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]

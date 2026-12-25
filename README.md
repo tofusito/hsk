@@ -1,6 +1,6 @@
-# HSK 1
+# HSK
 
-A calm review app for Chinese HSK 1. It opens straight into a round of ten questions, about two minutes. No streaks, no points, no account.
+A calm review app for Chinese, made to follow the HSK levels. It opens straight into a round of ten questions, about two minutes. No streaks, no points, no account.
 
 - **Every round mixes every topic.** With 7 topics you get all 7. With 30, ten different ones, and the rest take their turn next.
 - **Spaced repetition.** A miss comes back in ten minutes. What you know waits days, then weeks.
@@ -13,11 +13,13 @@ The interface and the explanations are in Spanish.
 
 ## Topics
 
+### HSK 1
+
 | | Topic | |
 | --- | --- | --- |
-| 01 | 你好 | greetings, the four tones, two third tones in a row, how a syllable is built |
+| 1 | 你好 | greetings, the four tones, two third tones in a row, how a syllable is built |
 
-The goal is all of HSK 1, added one topic at a time.
+For now, HSK 1, topic by topic. Other levels fit in without code changes.
 
 ## Run it
 
@@ -34,7 +36,7 @@ Everything you have to back up is the `data` volume: one SQLite file with your a
 
 ## Add a topic
 
-A topic is a folder: `content/02/topic.json`. The builder checks it, records the audio and writes the rest. No code changes, and the app shows it as soon as the folder is there. See [docs/adding-a-topic.md](docs/adding-a-topic.md).
+A topic is a folder: `content/102/topic.json` is level 1, topic 2. The builder checks it, records the audio and writes the rest. No code changes, and the app shows it as soon as the folder is there. See [docs/adding-a-topic.md](docs/adding-a-topic.md).
 
 You can also keep **private material** outside the repository, such as notes from your own textbook. It lives in a second folder with the same shape and is laid over the public topics on your server only.
 

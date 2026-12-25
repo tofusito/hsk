@@ -1,8 +1,8 @@
 """Compile <pack>/NN/topic.json into <pack>/NN/data.json plus audio. Fails loudly on any inconsistency.
 
-build_content.py 01 02                     the public topics in content/
-build_content.py --pack private/pack 01    a private overlay on top of the public topic
-build_content.py --redo nihao,mao 01       record those items again"""
+build_content.py 101 102                     the public topics in content/
+build_content.py --pack private/pack 101    a private overlay on top of the public topic
+build_content.py --redo nihao,mao 101      record those items again"""
 import argparse, os, sys, json, re, hashlib, subprocess, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pinyin import plain, split, spoken
@@ -134,7 +134,7 @@ def build(pack, n, redo=()):
     known = {i["id"]: i for i in base.get("items", [])}
     seen = set(base.get("words", []))
     for p in {BASE, pack}:
-        for f in glob.glob(p + "/[0-9][0-9]/data.json"):
+        for f in glob.glob(p + "/[0-9][0-9][0-9]/data.json"):
             if f.split("/")[-2] < n: seen |= set(read(f)["words"])
     voice, notes, items, ids = None, [], [], set(known)
     texts, words = {i["zh"]: i["id"] for i in known.values() if "same" not in i}, set()

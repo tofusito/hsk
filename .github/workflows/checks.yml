@@ -16,9 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 tools/check_public.py
-      - run: docker build -t hsk1 .
+      - run: docker build -t hsk .
       - name: The image starts, is healthy and serves the topics
         run: |
-          docker run -d --name hsk1 --read-only -p 127.0.0.1:8080:8080 -v data:/data hsk1
+          docker run -d --name hsk --read-only -p 127.0.0.1:8080:8080 -v data:/data hsk
           for i in $(seq 20); do curl -fsS http://127.0.0.1:8080/api/health && break; sleep 1; done
-          curl -fsS http://127.0.0.1:8080/content/index.json | tee /dev/stderr | grep -q '"01"'
+          curl -fsS http://127.0.0.1:8080/content/index.json | tee /dev/stderr | grep -q '"101"'

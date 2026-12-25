@@ -12,7 +12,7 @@ with sync_playwright() as p:
     g.goto("about:blank"); s=c.new_cdp_session(g)
     def frame(e): fr.append((e["metadata"]["timestamp"]*1000,e["data"])); s.send("Page.screencastFrameAck",{"sessionId":e["sessionId"]})
     s.on("Page.screencastFrame",frame)
-    g.goto(U+"/#"+",".join("01:"+x for x in ex)); g.locator(".panel h1").wait_for()
+    g.goto(U+"/#"+",".join("101:"+x for x in ex)); g.locator(".panel h1").wait_for()
     s.send("Page.startScreencast",{"format":"jpeg","quality":88,"maxWidth":780,"maxHeight":1688})
     w=g.wait_for_timeout; go=lambda: (w(2300),g.get_by_role("button",name="Seguir").click())
     w(2300); g.get_by_role("button",name="café").click(); go()
