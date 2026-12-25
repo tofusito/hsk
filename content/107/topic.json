@@ -91,6 +91,7 @@
   {"id": "g_partes", "tab": "sonidos", "title": "Izquierda y derecha", "body": [{"p": "Muchos caracteres tienen dos partes, una al lado de la otra: 你 好. Algunos tienen tres: 谢 树."}, {"p": "La parte izquierda suele dar una pista del significado."}, {"table": {"head": ["Pieza", "Habla de", "Se ve en"], "rows": [["氵 tres gotas", "agua", "汉 没"], ["讠 habla", "lengua y palabras", "语 谁 请"]]}}, {"ex": ["yu", "mei", "shuu"]}, {"p": "En 书, libro, había una mano con un pincel. Empezó siendo «escribir»."}, {"ex": ["shu", "wuu"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "semana": ["Días de la semana", 1], "meses": ["Meses", 1], "mas": ["Palabras de regalo", 2], "sonido": ["Para afinar el oído", 2], "caracteres": ["Caracteres de ejemplo", 3], "extra": ["Frases", 1]},
+"glosses": {"没/méi": "no, con tener o con lo que no ha pasado", "号/hào": "día del mes; número", "请/qǐng": "por favor; invitar"},
 "exercises": [
   {"k": "gap", "c": "g_fecha", "ask": "x_hoy", "hole": 3, "opts": ["号/hào", "月/yuè", "岁/suì"], "es": "Hoy es 19 de octubre", "why": "El día del mes lleva hào."},
   {"k": "gap", "c": "g_fecha", "ask": "x_micumple", "hole": 4, "opts": ["五月/wǔyuè", "星期五/xīngqīwǔ", "十月/shíyuè"], "es": "Mi cumpleaños es el 20 de mayo", "why": "El mes va antes que el día."},
@@ -120,12 +121,12 @@
   {"k": "hear", "c": "son_qx", "syl": "qing3", "opts": ["qǐng", "xǐng"], "why": "q empieza con un golpe de aire."},
   {"k": "hear", "c": "son_shx", "syl": "shu1", "opts": ["shū", "xū"], "why": "sh va con la lengua atrás."},
   {"k": "hear", "c": "son_shx", "syl": "xu1", "opts": ["xū", "shū"], "why": "x va con la lengua delante."},
-  {"k": "dialog", "c": "d_cumple", "d": "d_cumple", "q": "¿Cuándo es el cumpleaños?", "opts": ["Mañana", "Hoy", "Ayer"], "why": "Hoy es 2 y el cumpleaños es el 3."},
-  {"k": "dialog", "c": "d_domingo", "d": "d_domingo", "q": "¿Dónde están los abuelos?", "opts": ["En Xi'an", "En Pekín", "En la escuela"], "why": "qù Xī'ān."},
-  {"k": "dialog", "c": "d_dia", "d": "d_dia", "q": "¿Qué día es hoy?", "opts": ["Miércoles", "Martes", "Jueves"], "why": "xīngqīsān."},
-  {"k": "reply", "c": "d_cumple", "heard": "l_cuando", "opts": ["l_agosto", "l_miercoles", "l_adios"], "why": "Preguntan la fecha del cumpleaños."},
-  {"k": "reply", "c": "d_domingo", "heard": "l_plan", "opts": ["l_abuelos", "l_agosto", "l_miercoles"], "why": "Preguntan qué haces."},
-  {"k": "reply", "c": "d_dia", "heard": "l_martes", "opts": ["l_miercoles", "l_abuelos", "l_agosto"], "why": "Preguntan qué día es."},
+  {"k": "dialog", "c": "d_cumple", "d": "d_cumple", "q": "¿Cuándo es el cumpleaños?", "opts": ["Mañana", "Hoy", "Ayer", "El domingo"], "why": "Hoy es 2 y el cumpleaños es el 3."},
+  {"k": "dialog", "c": "d_domingo", "d": "d_domingo", "q": "¿Dónde están los abuelos?", "opts": ["En Xi'an", "En Pekín", "En la escuela", "En casa"], "why": "qù Xī'ān."},
+  {"k": "dialog", "c": "d_dia", "d": "d_dia", "q": "¿Qué día es hoy?", "opts": ["Miércoles", "Martes", "Jueves", "Domingo"], "why": "xīngqīsān."},
+  {"k": "reply", "c": "d_cumple", "heard": "l_cuando", "opts": ["l_agosto", "l_miercoles", "l_adios", "l_abuelos"], "why": "Preguntan la fecha del cumpleaños."},
+  {"k": "reply", "c": "d_domingo", "heard": "l_plan", "opts": ["l_abuelos", "l_agosto", "l_miercoles", "l_hoydos"], "why": "Preguntan qué haces."},
+  {"k": "reply", "c": "d_dia", "heard": "l_martes", "opts": ["l_miercoles", "l_abuelos", "l_agosto", "x_libro"], "why": "Preguntan qué día es."},
   {"k": "turn", "c": "x_manana", "from": "明天/míngtiān 十九/shíjiǔ 号/hào 。", "do": "Pregunta qué día es", "with": ["吗/ma"]},
   {"k": "turn", "c": "x_ayer", "from": "昨天/zuótiān 星期三/xīngqīsān 。", "do": "Pregunta qué día de la semana fue", "with": ["吗/ma"]},
   {"k": "turn", "c": "x_viernes", "from": "今天/jīntiān 星期五/xīngqīwǔ 。", "do": "Dilo en negativo"},
@@ -137,7 +138,11 @@
   {"k": "turn", "c": "x_anna", "from": "安娜/Ānnà 学习/xuéxí 汉语/Hànyǔ 。", "do": "Di que va a China a eso"},
   {"k": "turn", "c": "x_hacer", "from": "你/nǐ 去/qù 北京/Běijīng 看/kàn 朋友/péngyou 。", "do": "Pregunta a qué va", "with": ["吗/ma"]},
   {"k": "turn", "c": "x_mama", "from": "妈妈/māma 的/de 生日/shēngrì 是/shì 五月/wǔyuè 。", "do": "Pregunta en qué mes es", "with": ["吗/ma"]},
-  {"k": "turn", "c": "l_pekin", "from": "去/qù 北京/Běijīng 。", "do": "Hazlo pregunta"}
+  {"k": "turn", "c": "l_pekin", "from": "去/qù 北京/Běijīng 。", "do": "Hazlo pregunta"},
+  {"k": "which", "c": "g_fecha", "ask": "x_hoy", "bad": ["今天/jīntiān 十九/shíjiǔ 号/hào 十月/shíyuè 。", "十九/shíjiǔ 号/hào 今天/jīntiān 十月/shíyuè 。", "今天/jīntiān 号/hào 十九/shíjiǔ 十月/shíyuè 。"], "why": "Primero el mes y luego el día, y el número delante de hào."},
+  {"k": "which", "c": "g_qu", "ask": "x_anna", "bad": ["安娜/Ānnà 学习/xuéxí 汉语/Hànyǔ 去/qù 中国/Zhōngguó 。", "去/qù 中国/Zhōngguó 安娜/Ānnà 学习/xuéxí 汉语/Hànyǔ 。", "安娜/Ānnà 去/qù 学习/xuéxí 汉语/Hànyǔ 中国/Zhōngguó 。"], "why": "Primero adónde va y después a qué."},
+  {"k": "which", "c": "g_cuando", "ask": "x_escuela", "bad": ["我/wǒ 去/qù 学校/xuéxiào 上课/shàngkè 星期一/xīngqīyī 。", "我/wǒ 去/qù 星期一/xīngqīyī 学校/xuéxiào 上课/shàngkè 。", "我/wǒ 去/qù 上课/shàngkè 学校/xuéxiào 星期一/xīngqīyī 。"], "why": "El cuándo va al principio, antes de la acción."},
+  {"k": "which", "c": "g_sinshi", "ask": "x_viernes", "bad": ["今天/jīntiān 不/bù 星期五/xīngqīwǔ 。", "今天/jīntiān 是/shì 不/bù 星期五/xīngqīwǔ 。", "不/bù 今天/jīntiān 是/shì 星期五/xīngqīwǔ 。"], "why": "En las fechas shì se puede callar, pero para negar vuelve: bú shì."}
 ],
 "tones_syl": ["shu", "qing", "qu", "yi"]
 }

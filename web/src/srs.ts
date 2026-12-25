@@ -4,8 +4,10 @@ export type Answer = { id: string; at: number; c: string; k: string; ok: boolean
 export type Skill = 'form' | 'listen' | 'vocab'
 const STEP: Record<string, [Skill, number] | undefined> = {
   gap: ['form', 0], build: ['form', 1], turn: ['form', 2],
-  words: ['listen', 0], hgap: ['listen', 1], hbuild: ['listen', 2],
-  hear: ['vocab', 0], pick: ['vocab', 0], scene: ['vocab', 0], use: ['vocab', 1],
+  phrase: ['listen', 0], said: ['listen', 0], hgap: ['listen', 1], hbuild: ['listen', 2],
+  hear: ['vocab', 0], pick: ['vocab', 0], scene: ['vocab', 0], use: ['vocab', 1], which: ['form', 1],
+  // no longer dealt, but still in the list of answers
+  words: ['listen', 0],
 }
 /** `next` is the step this concept is ready for in each skill. */
 export type Card = { box: number; due: number; n: number; fails: number; last: string; next: Partial<Record<Skill, number>> }

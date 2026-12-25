@@ -78,6 +78,7 @@
   {"id": "g_arriba", "tab": "sonidos", "title": "Arriba y abajo", "body": [{"p": "Otros caracteres apilan sus partes: dos pisos en 是 y 爸, tres en 茶 y 高."}, {"table": {"head": ["Pieza", "Habla de", "Se ve en"], "rows": [["钅 a la izquierda", "metal", "钱 钟"], ["口 a la izquierda", "la boca", "吃 喝"]]}}, {"ex": ["zhong", "chi", "he", "gao", "baa", "shao"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "utiles": ["Se dice así", 1], "sonido": ["Para afinar el oído", 2], "caracteres": ["Caracteres de ejemplo", 3], "extra": ["Frases", 1]},
+"glosses": {"想/xiǎng": "querer, apetecer; también pensar", "块/kuài": "yuan, al hablar de dinero"},
 "exercises": [
   {"k": "gap", "c": "g_xiang", "ask": "x_cafe", "hole": 1, "opts": ["想/xiǎng", "是/shì", "有/yǒu"], "es": "Quiero tomar un café", "why": "Lo que te apetece: xiǎng."},
   {"k": "gap", "c": "g_xiang", "ask": "x_cafe", "hole": 2, "opts": ["喝/hē", "吃/chī", "看/kàn"], "es": "Quiero tomar un café", "why": "El café se bebe: hē."},
@@ -107,12 +108,12 @@
   {"k": "hear", "c": "son_zhch", "syl": "cha1", "opts": ["chā", "zhā"], "why": "ch lleva soplo."},
   {"k": "hear", "c": "son_zhch", "syl": "sha1", "opts": ["shā", "chā"], "why": "sh es un soplo seguido."},
   {"k": "hear", "c": "son_zhch", "syl": "zha1", "opts": ["zhā", "shā"], "why": "zh empieza con un golpe."},
-  {"k": "dialog", "c": "d_cena", "d": "d_cena", "q": "¿Qué van a comer?", "opts": ["Arroz", "Pescado", "Pato"], "why": "Nadie sabe hacer el pescado."},
-  {"k": "dialog", "c": "d_tienda", "d": "d_tienda", "q": "¿Cuánto paga?", "opts": ["Veinte yuanes", "Cincuenta yuanes", "Setenta yuanes"], "why": "Se lleva la segunda, de èrshí kuài."},
-  {"k": "dialog", "c": "d_plan", "d": "d_plan", "q": "¿Por qué no quiere ir de tiendas?", "opts": ["No tiene dinero", "Tiene clase", "Quiere descansar"], "why": "méi qián."},
-  {"k": "reply", "c": "d_cena", "heard": "l_comer", "opts": ["l_fideos", "l_veinte", "l_cincuenta"], "why": "Preguntan qué quieres comer."},
-  {"k": "reply", "c": "d_tienda", "heard": "l_cuanto", "opts": ["l_cincuenta", "l_vale", "l_noganas"], "why": "Preguntan el precio."},
-  {"k": "reply", "c": "d_plan", "heard": "l_cafe", "opts": ["l_si", "l_veinte", "l_cincuenta"], "why": "Te ofrecen un café."},
+  {"k": "dialog", "c": "d_cena", "d": "d_cena", "q": "¿Qué van a comer?", "opts": ["Arroz", "Pescado", "Pato", "Huevos"], "why": "Nadie sabe hacer el pescado."},
+  {"k": "dialog", "c": "d_tienda", "d": "d_tienda", "q": "¿Cuánto paga?", "opts": ["Veinte yuanes", "Cincuenta yuanes", "Setenta yuanes", "Cien yuanes"], "why": "Se lleva la segunda, de èrshí kuài."},
+  {"k": "dialog", "c": "d_plan", "d": "d_plan", "q": "¿Por qué no quiere ir de tiendas?", "opts": ["No tiene dinero", "Tiene clase", "Quiere descansar", "Está en la escuela"], "why": "méi qián."},
+  {"k": "reply", "c": "d_cena", "heard": "l_comer", "opts": ["l_fideos", "l_veinte", "l_cincuenta", "x_ese"], "why": "Preguntan qué quieres comer."},
+  {"k": "reply", "c": "d_tienda", "heard": "l_cuanto", "opts": ["l_cincuenta", "l_vale", "l_noganas", "x_ese"], "why": "Preguntan el precio."},
+  {"k": "reply", "c": "d_plan", "heard": "l_cafe", "opts": ["l_si", "l_veinte", "l_cincuenta", "x_ese"], "why": "Te ofrecen un café."},
   {"k": "turn", "c": "x_arroz", "from": "弟弟/dìdi 想/xiǎng 吃/chī 米饭/mǐfàn 。", "do": "Dilo en negativo"},
   {"k": "turn", "c": "x_cafe", "from": "我/wǒ 喝/hē 咖啡/kāfēi 。", "do": "Di que quieres hacerlo"},
   {"k": "turn", "c": "x_precio", "from": "这/zhè 个/ge 手机/shǒujī 一百/yìbǎi 块/kuài 。", "do": "Pregunta cuánto cuesta", "with": ["吗/ma"]},
@@ -124,7 +125,11 @@
   {"k": "turn", "c": "l_cafe", "from": "你/nǐ 想/xiǎng 喝/hē 咖啡/kāfēi 。", "do": "Hazlo pregunta"},
   {"k": "turn", "c": "l_comer", "from": "今天/jīntiān 你/nǐ 想/xiǎng 吃/chī 鱼/yú 。", "do": "Pregúntale qué quiere comer", "with": ["吗/ma"]},
   {"k": "turn", "c": "x_tienda", "from": "妈妈/māma 买/mǎi 鸡蛋/jīdàn 。", "do": "Di que va a la tienda a por ellos"},
-  {"k": "turn", "c": "x_dosamigos", "from": "我/wǒ 有/yǒu 中国/Zhōngguó 朋友/péngyou 。", "do": "Di que son tres", "with": ["块/kuài"]}
+  {"k": "turn", "c": "x_dosamigos", "from": "我/wǒ 有/yǒu 中国/Zhōngguó 朋友/péngyou 。", "do": "Di que son tres", "with": ["块/kuài"]},
+  {"k": "which", "c": "g_xiang", "ask": "x_cafe", "bad": ["我/wǒ 喝/hē 想/xiǎng 咖啡/kāfēi 。", "想/xiǎng 我/wǒ 喝/hē 咖啡/kāfēi 。", "我/wǒ 喝/hē 咖啡/kāfēi 想/xiǎng 。"], "why": "xiǎng va delante de lo que quieres hacer."},
+  {"k": "which", "c": "g_medida", "ask": "x_dosamigos", "bad": ["我/wǒ 有/yǒu 三/sān 中国/Zhōngguó 朋友/péngyou 。", "我/wǒ 有/yǒu 个/ge 三/sān 中国/Zhōngguó 朋友/péngyou 。", "我/wǒ 有/yǒu 三/sān 中国/Zhōngguó 个/ge 朋友/péngyou 。"], "why": "Número, medida y cosa: sān ge."},
+  {"k": "which", "c": "g_duoshao", "ask": "x_precio", "bad": ["多少/duōshao 这/zhè 个/ge 手机/shǒujī 钱/qián ？", "这/zhè 个/ge 手机/shǒujī 几/jǐ 钱/qián ？", "手机/shǒujī 这/zhè 个/ge 钱/qián 多少/duōshao ？"], "why": "El precio se pregunta con duōshao qián, al final."},
+  {"k": "which", "c": "g_zhena", "ask": "x_este", "bad": ["这/zhè 菜/cài 个/ge 很/hěn 好吃/hǎochī 。", "个/ge 这/zhè 菜/cài 很/hěn 好吃/hǎochī 。", "菜/cài 这/zhè 个/ge 很/hěn 好吃/hǎochī 。"], "why": "Este, medida y cosa: zhège cài."}
 ],
 "tones_syl": ["zha", "cha", "mai", "qian"]
 }

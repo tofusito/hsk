@@ -80,6 +80,7 @@
   {"id": "g_mano", "title": "El cuerpo y la mano", "body": [{"table": {"head": ["Pieza", "Habla de", "Se ve en"], "rows": [["月", "el cuerpo", "服 胖"], ["扌", "acciones con la mano", "打 找"]]}}, {"ex": ["fu", "pang", "da", "zhao"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "utiles": ["Se dice así", 1], "sonido": ["Para afinar el oído", 2], "caracteres": ["Caracteres de ejemplo", 3], "extra": ["Frases", 1]},
+"glosses": {"后/hòu": "después, detrás", "啊/a": "da énfasis o asiente", "都/dōu": "todos"},
 "exercises": [
   {"k": "gap", "c": "g_fin", "ask": "x_yafue", "hole": 3, "opts": ["了/le", "吗/ma", "的/de"], "es": "Papá ha ido al banco", "why": "Ya ha ocurrido: le."},
   {"k": "gap", "c": "g_fin", "ask": "x_ver", "hole": 1, "opts": ["看见/kànjiàn", "回来/huílai", "开/kāi"], "es": "He visto a tu hermano mayor", "why": "Has llegado a verlo."},
@@ -104,12 +105,12 @@
   {"k": "quiz", "c": "g_poco", "q": "¿Qué significa bùshǎo?", "opts": ["Bastantes", "Ninguno", "Muy pocos"], "say": "bushao", "why": "No pocos."},
   {"k": "quiz", "c": "g_tres", "q": "¿Qué tonos tiene pǎobùjī?", "opts": ["Grave, caída y alto", "Alto, caída y grave", "Subida, alto y caída"], "say": "cinta", "why": "3 + 4 + 1."},
   {"k": "quiz", "c": "g_mano", "q": "Ves 扌 en un carácter. ¿De qué suele hablar?", "opts": ["De algo que haces con la mano", "De un animal", "De comida"], "say": "zhao", "why": "Es la mano, de lado."},
-  {"k": "dialog", "c": "d_movil", "d": "d_movil", "q": "¿Dónde estaba el móvil?", "opts": ["Debajo de la silla", "En la mesa", "En el coche"], "why": "zài yǐzi xiàmiàn."},
-  {"k": "dialog", "c": "d_compras", "d": "d_compras", "q": "¿Qué ha comprado además de fruta?", "opts": ["Ropa", "Libros", "Pan"], "why": "zhèxiē yīfu."},
-  {"k": "dialog", "c": "d_manzanas", "d": "d_manzanas", "q": "¿Dónde está la tienda?", "opts": ["Detrás de la casa", "En la estación", "Junto al banco"], "why": "wǒ jiā hòumiàn."},
-  {"k": "reply", "c": "d_movil", "heard": "l_movil", "opts": ["l_novisto", "l_manzanas", "l_pocafruta"], "why": "Preguntan si lo has visto."},
-  {"k": "reply", "c": "d_compras", "heard": "l_quecompro", "opts": ["l_pocafruta", "l_abajo", "l_novisto"], "why": "Preguntan qué has comprado."},
-  {"k": "reply", "c": "d_manzanas", "heard": "l_papa", "opts": ["l_manzanas", "l_pocafruta", "l_nopoco"], "why": "Preguntan adónde ha ido."},
+  {"k": "dialog", "c": "d_movil", "d": "d_movil", "q": "¿Dónde estaba el móvil?", "opts": ["Debajo de la silla", "En la mesa", "En el coche", "En casa"], "why": "zài yǐzi xiàmiàn."},
+  {"k": "dialog", "c": "d_compras", "d": "d_compras", "q": "¿Qué ha comprado además de fruta?", "opts": ["Ropa", "Libros", "Pan", "Un móvil"], "why": "zhèxiē yīfu."},
+  {"k": "dialog", "c": "d_manzanas", "d": "d_manzanas", "q": "¿Dónde está la tienda?", "opts": ["Detrás de la casa", "En la estación", "Junto al banco", "Al lado de la escuela"], "why": "wǒ jiā hòumiàn."},
+  {"k": "reply", "c": "d_movil", "heard": "l_movil", "opts": ["l_novisto", "l_manzanas", "l_pocafruta", "l_abajo"], "why": "Preguntan si lo has visto."},
+  {"k": "reply", "c": "d_compras", "heard": "l_quecompro", "opts": ["l_pocafruta", "l_abajo", "l_novisto", "x_despues"], "why": "Preguntan qué has comprado."},
+  {"k": "reply", "c": "d_manzanas", "heard": "l_papa", "opts": ["l_manzanas", "l_pocafruta", "l_nopoco", "x_manzana"], "why": "Preguntan adónde ha ido."},
   {"k": "turn", "c": "x_unpoco", "from": "我/wǒ 想/xiǎng 喝/hē 水/shuǐ 。", "do": "Di que solo un poco"},
   {"k": "turn", "c": "x_manzana", "from": "那/nà 个/ge 苹果/píngguǒ 不/bù 好吃/hǎochī 。", "do": "Habla de esta, que está muy rica"},
   {"k": "turn", "c": "x_ver", "from": "我/wǒ 没/méi 看见/kànjiàn 你/nǐ 哥哥/gēge 。", "do": "Di que sí lo has visto"},
@@ -124,7 +125,11 @@
   {"k": "turn", "c": "x_yafue", "from": "爸爸/bàba 去/qù 银行/yínháng 。", "do": "Di que ya ha ido", "with": ["在/zài"]},
   {"k": "turn", "c": "l_movil", "from": "你/nǐ 看见/kànjiàn 我/wǒ 的/de 手机/shǒujī 了/le 。", "do": "Hazlo pregunta"},
   {"k": "turn", "c": "l_quecompro", "from": "你/nǐ 买/mǎi 了/le 东西/dōngxi 。", "do": "Pregunta qué cosas", "with": ["吗/ma"]},
-  {"k": "turn", "c": "l_papa", "from": "你/nǐ 爸爸/bàba 去/qù 银行/yínháng 了/le 。", "do": "Pregunta adónde", "with": ["吗/ma"]}
+  {"k": "turn", "c": "l_papa", "from": "你/nǐ 爸爸/bàba 去/qù 银行/yínháng 了/le 。", "do": "Pregunta adónde", "with": ["吗/ma"]},
+  {"k": "which", "c": "g_nole", "ask": "x_noropa", "bad": ["我/wǒ 没/méi 买/mǎi 衣服/yīfu 了/le 。", "我/wǒ 买/mǎi 没/méi 衣服/yīfu 。", "没/méi 我/wǒ 买/mǎi 衣服/yīfu 。"], "why": "Con méi ya no hace falta le."},
+  {"k": "which", "c": "g_medio", "ask": "x_cosas", "bad": ["他/tā 了/le 买/mǎi 一些/yìxiē 东西/dōngxi 。", "了/le 他/tā 买/mǎi 一些/yìxiē 东西/dōngxi 。", "他/tā 没/méi 买/mǎi 了/le 一些/yìxiē 东西/dōngxi 。"], "why": "le va pegado detrás de la acción: mǎi le."},
+  {"k": "which", "c": "g_dou", "ask": "x_todos", "bad": ["都/dōu 我/wǒ 朋友/péngyou 会/huì 说/shuō 汉语/Hànyǔ 。", "我/wǒ 朋友/péngyou 会/huì 说/shuō 都/dōu 汉语/Hànyǔ 。", "我/wǒ 朋友/péngyou 会/huì 说/shuō 汉语/Hànyǔ 都/dōu 。"], "why": "dōu va detrás de quienes son y delante de la acción."},
+  {"k": "which", "c": "g_poco", "ask": "x_unpoco", "bad": ["我/wǒ 一点儿/yìdiǎnr 想/xiǎng 喝/hē 水/shuǐ 。", "我/wǒ 想/xiǎng 一点儿/yìdiǎnr 喝/hē 水/shuǐ 。", "我/wǒ 想/xiǎng 喝/hē 水/shuǐ 一点儿/yìdiǎnr 。"], "why": "yìdiǎnr va delante de la cosa: un poco de agua."}
 ],
 "tones_syl": ["fu", "xie", "hui"]
 }

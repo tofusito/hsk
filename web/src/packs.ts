@@ -10,6 +10,6 @@ export function merge(parts: Part[]): Topic {
     id: first.id, title: parts.findLast(p => p.title)!.title!,
     items: own('items'), notes: own('notes'), dialogues: own('dialogues'),
     exercises: list('exercises'), tones_syl: list('tones_syl'), words: list('words'),
-    groups: Object.assign({}, ...parts.map(p => p.groups)), syls: Object.assign({}, ...parts.map(p => p.syls)),
+    groups: Object.assign({}, ...parts.map(p => p.groups)), syls: Object.assign({}, ...parts.map(p => p.syls)), glosses: Object.assign({}, ...parts.map(p => p.glosses)),
   }
 }

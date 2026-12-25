@@ -4,10 +4,12 @@ import { isMute } from './prefs'
 
 const el = new Audio()
 const blobs = new Map<string, Promise<string>>()
-let key = '', wait = 0
+let key = '', wait = 0, queue = '', run = 0
 const subs = new Set<() => void>()
 const tell = () => subs.forEach(f => f())
 const set = (k: string) => { if (k !== key) { key = k; tell() } }
+const line = (k: string) => { if (k !== queue) { queue = k; tell() } }
+const listen = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 
 export function load(file: string): Promise<string> {
   let p = blobs.get(file)
@@ -26,7 +28,7 @@ const SLOW = .72
 export const slow = (file: string) => file + '*'
 
 /** Resolves true when it played to the end, false when stopped, replaced or refused. */
-export async function play(id: string, src: string | Promise<string>, rate = 1): Promise<boolean> {
+async function play(id: string, src: string | Promise<string>, rate = 1): Promise<boolean> {
   if (isMute()) return false
   const mine = ++wait
   el.pause()
@@ -53,10 +55,24 @@ export async function play(id: string, src: string | Promise<string>, rate = 1):
     el.addEventListener('ended', yes); el.addEventListener('pause', no)
   })
 }
-export const playFile = (file: string, slowly = false) => play(slowly ? slow(file) : file, load(file), slowly ? SLOW : 1)
-export const stop = () => { wait++; el.pause(); set('') }
+const file = (f: string, slowly: boolean) => play(slowly ? slow(f) : f, load(f), slowly ? SLOW : 1)
+export const playFile = (f: string, slowly = false) => { run++; line(''); return file(f, slowly) }
+/** One after another with a breath between them, under one name. Anything else that plays cuts it. */
+export async function playList(id: string, files: string[], slowly = false) {
+  const mine = ++run
+  line(slowly ? slow(id) : id)
+  for (const f of files) {
+    if (!await file(f, slowly) || mine !== run) break
+    await new Promise(r => setTimeout(r, 350))
+    if (mine !== run) return
+  }
+  if (mine === run) line('')
+}
+export const stop = () => { run++; wait++; el.pause(); line(''); set('') }
 export const position = () => el.currentTime
-export const usePlaying = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => key)
+export const usePlaying = () => useSyncExternalStore(listen, () => key)
+/** Name of the list that is playing. */
+export const useQueue = () => useSyncExternalStore(listen, () => queue)
 
 /** The first touch unlocks later playback on iPhone and iPad. */
 export function unlock() {

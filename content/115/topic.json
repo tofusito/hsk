@@ -93,12 +93,12 @@
   {"k": "quiz", "c": "g_encantado", "q": "Te dicen hěn gāoxìng rènshi nǐ. ¿Qué contestas?", "opts": ["wǒ yě hěn gāoxìng", "bú kèqi", "méi guānxi"], "why": "Yo también: wǒ yě."},
   {"k": "quiz", "c": "g_tres", "q": "¿Qué tonos tiene kuàngquánshuǐ?", "opts": ["Caída, subida y grave", "Caída, caída y alto", "Alto, subida y grave"], "say": "agua", "why": "4 + 2 + 3."},
   {"k": "quiz", "c": "g_techo", "q": "Ves 艹 arriba en un carácter. ¿De qué suele hablar?", "opts": ["De plantas", "De casas", "De personas"], "say": "cha", "why": "Son dos brotes de hierba."},
-  {"k": "dialog", "c": "d_uni", "d": "d_uni", "q": "¿Dónde estudian?", "opts": ["En la misma universidad", "En ciudades distintas", "En un hotel"], "why": "wǒmen shì tóngxué."},
-  {"k": "dialog", "c": "d_taxi", "d": "d_taxi", "q": "¿Dónde vive?", "opts": ["Detrás de la universidad", "En el hotel", "En la estación"], "why": "dàxué hòumiàn."},
-  {"k": "dialog", "c": "d_taza", "d": "d_taza", "q": "¿Quién hizo la taza?", "opts": ["Él y su hija", "Una amiga", "La compró hecha"], "why": "hé wǒ nǚ'ér yìqǐ."},
-  {"k": "reply", "c": "d_uni", "heard": "l_encantado", "opts": ["l_yotambien", "l_entaxi", "l_nocomprado"], "why": "Se están presentando."},
-  {"k": "reply", "c": "d_taxi", "heard": "l_comovienes", "opts": ["l_entaxi", "l_detrasuni", "l_companeros"], "why": "Preguntan en qué has venido."},
-  {"k": "reply", "c": "d_taza", "heard": "l_bonito", "opts": ["l_nocomprado", "l_unipekin", "l_entaxi"], "why": "Preguntan dónde la compraste."},
+  {"k": "dialog", "c": "d_uni", "d": "d_uni", "q": "¿Dónde estudian?", "opts": ["En la misma universidad", "En ciudades distintas", "En un hotel", "No estudian, trabajan"], "why": "wǒmen shì tóngxué."},
+  {"k": "dialog", "c": "d_taxi", "d": "d_taxi", "q": "¿Dónde vive?", "opts": ["Detrás de la universidad", "En el hotel", "En la estación", "Detrás del banco"], "why": "dàxué hòumiàn."},
+  {"k": "dialog", "c": "d_taza", "d": "d_taza", "q": "¿Quién hizo la taza?", "opts": ["Él y su hija", "Una amiga", "La compró hecha", "Su madre"], "why": "hé wǒ nǚ'ér yìqǐ."},
+  {"k": "reply", "c": "d_uni", "heard": "l_encantado", "opts": ["l_yotambien", "l_entaxi", "l_nocomprado", "l_unipekin"], "why": "Se están presentando."},
+  {"k": "reply", "c": "d_taxi", "heard": "l_comovienes", "opts": ["l_entaxi", "l_detrasuni", "l_companeros", "l_nocomprado"], "why": "Preguntan en qué has venido."},
+  {"k": "reply", "c": "d_taza", "heard": "l_bonito", "opts": ["l_nocomprado", "l_companeros", "l_entaxi", "x_contento"], "why": "Preguntan dónde la compraste."},
   {"k": "turn", "c": "x_taxi", "from": "我们/wǒmen 坐/zuò 出租车/chūzūchē 。", "do": "Proponlo", "with": ["吗/ma"]},
   {"k": "turn", "c": "x_tren", "from": "我/wǒ 是/shì 坐/zuò 飞机/fēijī 来/lái 的/de 。", "do": "Di que fue en tren"},
   {"k": "turn", "c": "x_cuando", "from": "你/nǐ 是/shì 八/bā 点/diǎn 来/lái 的/de 。", "do": "Pregunta a qué hora", "with": ["吗/ma"]},
@@ -113,7 +113,11 @@
   {"k": "turn", "c": "x_conozco", "from": "我/wǒ 不/bú 认识/rènshi 你/nǐ 哥哥/gēge 。", "do": "Di que sí"},
   {"k": "turn", "c": "x_uni", "from": "我/wǒ 姐姐/jiějie 在/zài 商店/shāngdiàn 工作/gōngzuò 。", "do": "Di que es en la universidad"},
   {"k": "turn", "c": "l_entaxi", "from": "我/wǒ 坐/zuò 出租车/chūzūchē 来/lái 。", "do": "Destaca que viniste así", "with": ["了/le"]},
-  {"k": "turn", "c": "l_dondevives", "from": "你/nǐ 住/zhù 在/zài 北京/Běijīng 。", "do": "Pregunta dónde", "with": ["吗/ma"]}
+  {"k": "turn", "c": "l_dondevives", "from": "你/nǐ 住/zhù 在/zài 北京/Běijīng 。", "do": "Pregunta dónde", "with": ["吗/ma"]},
+  {"k": "which", "c": "g_shide", "ask": "x_tren", "bad": ["我/wǒ 是/shì 来/lái 的/de 坐/zuò 火车/huǒchē 。", "我/wǒ 坐/zuò 火车/huǒchē 是/shì 来/lái 的/de 。", "是/shì 我/wǒ 坐/zuò 的/de 火车/huǒchē 来/lái 。"], "why": "shì y de abrazan cómo viniste."},
+  {"k": "which", "c": "g_noshide", "ask": "x_noayer", "bad": ["她/tā 是/shì 不/bù 昨天/zuótiān 来/lái 的/de 。", "她/tā 是/shì 昨天/zuótiān 不/bù 来/lái 的/de 。", "她/tā 不/bù 昨天/zuótiān 是/shì 来/lái 的/de 。"], "why": "Se niega shì: bú shì… de."},
+  {"k": "which", "c": "g_juntos", "ask": "x_conmama", "bad": ["他/tā 是/shì 一起/yìqǐ 来/lái 的/de 和/hé 妈妈/māma 。", "他/tā 是/shì 一起/yìqǐ 和/hé 妈妈/māma 来/lái 的/de 。", "他/tā 是/shì 来/lái 的/de 和/hé 妈妈/māma 一起/yìqǐ 。"], "why": "Primero con quién, luego yìqǐ y después la acción."},
+  {"k": "which", "c": "g_oido", "ask": "x_oido", "bad": ["你/nǐ 听说/tīngshuō 会/huì 说/shuō 汉语/Hànyǔ 。", "你/nǐ 会/huì 说/shuō 汉语/Hànyǔ 听说/tīngshuō 。", "听说/tīngshuō 会/huì 你/nǐ 说/shuō 汉语/Hànyǔ 。"], "why": "tīngshuō abre la frase y lo que has oído va detrás."}
 ],
 "tones_syl": ["fei", "ting", "nian"]
 }

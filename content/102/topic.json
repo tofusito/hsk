@@ -91,6 +91,7 @@
   {"id": "g_trazos", "tab": "sonidos", "title": "Tres trazos que giran", "body": [{"p": "Se escriben de un tirón, sin levantar el lápiz."}, {"table": {"head": ["Trazo", "Nombre", "Se ve en"], "rows": [["horizontal que baja", "héngzhé", "口 日"], ["vertical que gira", "shùzhé", "山 出"], ["vertical con gancho", "shùgōu", "小 丁"]]}}, {"p": "*jiàn*, ver, fue el dibujo de una persona con un gran ojo. *shān* son tres picos y *kǒu* una boca abierta."}, {"ex": ["kou", "jian", "shan", "xiao", "da", "bu"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "frase": ["Gracias y de nada", 1], "gente": ["Gente", 1], "fotos": ["Una sílaba", 2], "dos": ["Dos sílabas", 2], "corte": ["iu, ui, un y yì", 2], "caracteres": ["Caracteres de ejemplo", 3], "extra": ["Frases", 1]},
+"glosses": {"不/bú": "no", "谢/xiè": "agradecer", "口/kǒu": "boca; medida para contar familia", "菜/cài": "plato, comida", "热/rè": "caliente; hacer calor"},
 "exercises": [
   {"k": "gap", "c": "g_gracias", "ask": "xiexienin", "hole": 1, "opts": ["您/nín", "你们/nǐmen", "我/wǒ"], "es": "Le das las gracias a una señora mayor", "why": "Una persona y con respeto: nín."},
   {"k": "gap", "c": "g_gracias", "ask": "xiexienimen", "hole": 1, "opts": ["你/nǐ", "您/nín", "你们/nǐmen"], "es": "Das las gracias a todo el equipo", "why": "Son varias personas: nǐmen."},
@@ -123,11 +124,11 @@
   {"k": "hear", "c": "son_nng", "syl": "chuang2", "opts": ["chuáng", "chuán"], "why": "chuáng, cama, acaba atrás, por la nariz."},
   {"k": "hear", "c": "son_nng", "syl": "yin1", "opts": ["yīn", "yīng"], "why": "n: la lengua toca. ng: no toca."},
   {"k": "hear", "c": "son_nng", "syl": "ying1", "opts": ["yīng", "yīn"], "why": "ng: la lengua no toca, el aire sale por la nariz."},
-  {"k": "dialog", "c": "d_cafe", "d": "d_cafe", "q": "¿Qué le sirven?", "opts": ["Un café", "Una cola", "Fruta"], "why": "kāfēi es café."},
-  {"k": "dialog", "c": "d_mesa", "d": "d_mesa", "q": "¿Qué no come la segunda voz?", "opts": ["Pescado", "Huevo", "Fruta"], "why": "wǒ bù chī yú: no como pescado."},
-  {"k": "dialog", "c": "d_mesa", "d": "d_mesa", "q": "¿Qué le ofrecen al final?", "opts": ["Huevo", "Pescado", "Hot pot"], "why": "jīdàn es huevo."},
-  {"k": "dialog", "c": "d_equipo", "d": "d_equipo", "q": "¿A quién le dan las gracias?", "opts": ["A varias personas", "A una amiga", "A la abuela"], "why": "Dice nǐmen."},
-  {"k": "reply", "c": "d_equipo", "heard": "xiexieni", "opts": ["bukeqi", "l_adios", "x_mama"], "why": "A xièxie se responde bú kèqi."},
+  {"k": "dialog", "c": "d_cafe", "d": "d_cafe", "q": "¿Qué le sirven?", "opts": ["Un café", "Una cola", "Fruta", "Leche"], "why": "kāfēi es café."},
+  {"k": "dialog", "c": "d_mesa", "d": "d_mesa", "q": "¿Qué no come la segunda voz?", "opts": ["Pescado", "Huevo", "Fruta", "Hot pot"], "why": "wǒ bù chī yú: no como pescado."},
+  {"k": "dialog", "c": "d_mesa", "d": "d_mesa", "q": "¿Qué le ofrecen al final?", "opts": ["Huevo", "Pescado", "Hot pot", "Fruta"], "why": "jīdàn es huevo."},
+  {"k": "dialog", "c": "d_equipo", "d": "d_equipo", "q": "¿A quién le dan las gracias?", "opts": ["A varias personas", "A una amiga", "A la abuela", "A su padre"], "why": "Dice nǐmen."},
+  {"k": "reply", "c": "d_equipo", "heard": "xiexieni", "opts": ["bukeqi", "l_adios", "x_mama", "x_panda"], "why": "A xièxie se responde bú kèqi."},
   {"k": "turn", "c": "x_novemos", "from": "我们/wǒmen 看/kàn 。", "do": "Dilo en negativo"},
   {"k": "turn", "c": "x_nochi", "from": "我/wǒ 吃/chī 鱼/yú 。", "do": "Dilo en negativo"},
   {"k": "turn", "c": "x_nogusta", "from": "我/wǒ 喜欢/xǐhuan 可乐/kělè 。", "do": "Dilo en negativo"},
@@ -139,7 +140,10 @@
   {"k": "turn", "c": "xiexienimen", "from": "谢谢/xièxie 你/nǐ ！", "do": "Da las gracias a varios", "with": ["您/nín"]},
   {"k": "turn", "c": "x_siji", "from": "司机/sījī 休息/xiūxi 。", "do": "Di que es ahora"},
   {"k": "turn", "c": "x_pashan", "from": "我/wǒ 爬山/páshān 。", "do": "Dilo de ti y los demás", "with": ["他们/tāmen"]},
-  {"k": "turn", "c": "x_futbol", "from": "爸爸/bàba 不/bú 看/kàn 足球/zúqiú 。", "do": "Di que sí"}
+  {"k": "turn", "c": "x_futbol", "from": "爸爸/bàba 不/bú 看/kàn 足球/zúqiú 。", "do": "Di que sí"},
+  {"k": "which", "c": "g_no", "ask": "x_nochi", "bad": ["我/wǒ 吃/chī 不/bù 鱼/yú 。", "不/bù 我/wǒ 吃/chī 鱼/yú 。", "我/wǒ 吃/chī 鱼/yú 不/bù 。"], "why": "bù va justo delante de lo que niega: bù chī."},
+  {"k": "which", "c": "g_no", "ask": "x_nogusta", "bad": ["我/wǒ 喜欢/xǐhuan 不/bù 可乐/kělè 。", "不/bù 喜欢/xǐhuan 我/wǒ 可乐/kělè 。", "我/wǒ 喜欢/xǐhuan 可乐/kělè 不/bù 。"], "why": "bù va pegado al verbo, delante: bù xǐhuan."},
+  {"k": "which", "c": "g_gracias", "ask": "xiexienimen", "bad": ["你们/nǐmen 谢谢/xièxie ！", "谢谢/xièxie 你/nǐ ！", "谢谢/xièxie 您/nín ！"], "why": "Primero xièxie y después a quién: nǐmen, a varios."}
 ],
 "tones_syl": ["ba", "zhi", "shi", "you", "yan", "wen"]
 }

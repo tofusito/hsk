@@ -196,7 +196,7 @@ pub fn app(db: &Path, packs: &[PathBuf], web: &Path) -> Result<Router, Box<dyn s
         .layer(head("x-content-type-options", "nosniff"))
         .layer(head("x-robots-tag", "noindex, nofollow"))
         .layer(head("referrer-policy", "no-referrer"))
-        .layer(head("permissions-policy", "microphone=(self), camera=(), geolocation=()"))
+        .layer(head("permissions-policy", "microphone=(), camera=(), geolocation=()"))
         .layer(head("content-security-policy", "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"))
         .layer(CompressionLayer::new()))
 }

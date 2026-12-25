@@ -75,6 +75,7 @@
   {"id": "g_marco", "title": "Caracteres con marco", "body": [{"p": "Algunos caracteres llevan una pieza que rodea a la otra por dos o tres lados: 店, 同, 医."}, {"table": {"head": ["Pieza", "Habla de", "Se ve en"], "rows": [["辶", "caminar", "这 送"], ["门", "puertas y habitaciones", "问 间"]]}}, {"ex": ["dian", "tong", "yi", "song", "jian"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "utiles": ["Se dice así", 1], "sonido": ["Para afinar el oído", 2], "caracteres": ["Caracteres de ejemplo", 3], "extra": ["Frases", 1]},
+"glosses": {"在/zài": "estar en; delante de una acción, estar haciéndola"},
 "exercises": [
   {"k": "gap", "c": "g_zai", "ask": "x_movil", "hole": 3, "opts": ["在/zài", "是/shì", "有/yǒu"], "es": "Tu móvil está allí", "why": "Dónde está algo: zài."},
   {"k": "gap", "c": "g_zai", "ask": "x_abuelo", "hole": 2, "opts": ["不/bú", "没/méi", "很/hěn"], "es": "El abuelo no está en casa hoy", "why": "zài se niega con bù, que aquí suena bú."},
@@ -103,12 +104,12 @@
   {"k": "hear", "c": "son_zcs", "syl": "cai4", "opts": ["cài", "zài"], "why": "c lleva soplo."},
   {"k": "hear", "c": "son_zcs", "syl": "zai4", "opts": ["zài", "sài"], "why": "z empieza con un golpe."},
   {"k": "hear", "c": "son_zcs", "syl": "si4", "opts": ["sì", "cì"], "why": "s es un soplo seguido."},
-  {"k": "dialog", "c": "d_gato", "d": "d_gato", "q": "¿Dónde está el gato?", "opts": ["Debajo de la silla", "Encima de la silla", "Fuera de casa"], "why": "yǐzi xiàmiàn."},
-  {"k": "dialog", "c": "d_hosp", "d": "d_hosp", "q": "¿Qué hace su madre en el hospital?", "opts": ["Cocina", "Es médica", "Estudia"], "why": "zài nàr zuò fàn."},
-  {"k": "dialog", "c": "d_tienda", "d": "d_tienda", "q": "¿Dónde está el dinero?", "opts": ["En casa", "En la tienda", "En el banco"], "why": "nǐ de qián zài jiā."},
-  {"k": "reply", "c": "d_gato", "heard": "l_ygato", "opts": ["l_silla", "l_medica", "l_tengomovil"], "why": "Preguntan por el gato."},
-  {"k": "reply", "c": "d_hosp", "heard": "l_tumadre", "opts": ["l_enhosp", "l_silla", "l_comprando"], "why": "Preguntan dónde trabaja."},
-  {"k": "reply", "c": "d_tienda", "heard": "l_dondeestas", "opts": ["l_comprando", "l_enhosp", "l_noesta"], "why": "Preguntan dónde estás."},
+  {"k": "dialog", "c": "d_gato", "d": "d_gato", "q": "¿Dónde está el gato?", "opts": ["Debajo de la silla", "Encima de la silla", "Fuera de casa", "En la tienda"], "why": "yǐzi xiàmiàn."},
+  {"k": "dialog", "c": "d_hosp", "d": "d_hosp", "q": "¿Qué hace su madre en el hospital?", "opts": ["Cocina", "Es médica", "Estudia", "Limpia"], "why": "zài nàr zuò fàn."},
+  {"k": "dialog", "c": "d_tienda", "d": "d_tienda", "q": "¿Dónde está el dinero?", "opts": ["En casa", "En la tienda", "En el banco", "En la escuela"], "why": "nǐ de qián zài jiā."},
+  {"k": "reply", "c": "d_gato", "heard": "l_ygato", "opts": ["l_silla", "l_medica", "l_tengomovil", "x_hijo"], "why": "Preguntan por el gato."},
+  {"k": "reply", "c": "d_hosp", "heard": "l_tumadre", "opts": ["l_enhosp", "l_silla", "l_comprando", "x_hijo"], "why": "Preguntan dónde trabaja."},
+  {"k": "reply", "c": "d_tienda", "heard": "l_dondeestas", "opts": ["l_comprando", "l_enhosp", "l_noesta", "x_medica"], "why": "Preguntan dónde estás."},
   {"k": "turn", "c": "x_abuelo", "from": "爷爷/yéye 今天/jīntiān 在/zài 家/jiā 。", "do": "Dilo en negativo"},
   {"k": "turn", "c": "x_hospital", "from": "医院/yīyuàn 在/zài 那儿/nàr 。", "do": "Pregunta dónde está, con educación", "with": ["吗/ma"]},
   {"k": "turn", "c": "x_banco", "from": "妈妈/māma 在/zài 医院/yīyuàn 工作/gōngzuò 。", "do": "Di que es en un banco"},
@@ -120,7 +121,11 @@
   {"k": "turn", "c": "x_gusta", "from": "我/wǒ 喜欢/xǐhuan 我/wǒ 的/de 工作/gōngzuò 。", "do": "Pregúntale por el suyo"},
   {"k": "turn", "c": "x_movil", "from": "你/nǐ 的/de 手机/shǒujī 在/zài 哪儿/nǎr ？", "do": "Contesta: está allí"},
   {"k": "turn", "c": "l_tumadre", "from": "你/nǐ 妈妈/māma 在/zài 银行/yínháng 工作/gōngzuò 。", "do": "Pregunta dónde", "with": ["吗/ma"]},
-  {"k": "turn", "c": "l_medica", "from": "她/tā 是/shì 医生/yīshēng 。", "do": "Hazlo pregunta"}
+  {"k": "turn", "c": "l_medica", "from": "她/tā 是/shì 医生/yīshēng 。", "do": "Hazlo pregunta"},
+  {"k": "which", "c": "g_zaiv", "ask": "x_banco", "bad": ["妈妈/māma 工作/gōngzuò 在/zài 银行/yínháng 。", "妈妈/māma 工作/gōngzuò 银行/yínháng 在/zài 。", "在/zài 妈妈/māma 银行/yínháng 工作/gōngzuò 。"], "why": "El lugar va delante de la acción: zài yínháng gōngzuò."},
+  {"k": "which", "c": "g_nar", "ask": "x_hospital", "bad": ["请问/qǐngwèn ， 哪儿/nǎr 在/zài 医院/yīyuàn ？", "请问/qǐngwèn ， 医院/yīyuàn 哪儿/nǎr 在/zài ？", "请问/qǐngwèn ， 医院/yīyuàn 在/zài 那儿/nàr ？"], "why": "Dónde es nǎr, detrás de zài. nàr, con otro tono, es «allí»."},
+  {"k": "which", "c": "g_zai", "ask": "x_amiga", "bad": ["我/wǒ 朋友/péngyou 是/shì 北京/Běijīng 。", "在/zài 我/wǒ 朋友/péngyou 北京/Běijīng 。", "我/wǒ 朋友/péngyou 北京/Běijīng 在/zài 。"], "why": "Estar en un sitio es zài, y el sitio va detrás."},
+  {"k": "which", "c": "g_encima", "ask": "x_libro", "bad": ["老师/lǎoshī 的/de 书/shū 在/zài 下面/xiàmiàn 椅子/yǐzi 。", "老师/lǎoshī 的/de 书/shū 下面/xiàmiàn 在/zài 椅子/yǐzi 。", "老师/lǎoshī 的/de 书/shū 是/shì 椅子/yǐzi 下面/xiàmiàn 。"], "why": "Primero la silla y después «debajo»: yǐzi xiàmiàn."}
 ],
 "tones_syl": ["yi", "wu", "mao", "tong"]
 }

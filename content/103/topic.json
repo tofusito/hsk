@@ -77,6 +77,7 @@
   {"id": "g_trazos", "tab": "sonidos", "title": "Trazos y orden", "body": [{"p": "Dos trazos nuevos con gancho, y las dos primeras reglas para el orden."}, {"table": {"head": ["Trazo o regla", "Nombre", "Se ve en"], "rows": [["horizontal que baja con gancho", "héngzhégōu", "门 月"], ["gancho tumbado", "wògōu", "心 您"], ["primero horizontal, luego vertical", "", "十 工"], ["primero izquierda, luego derecha", "", "八 人"]]}}, {"p": "*yuè* fue el dibujo de la luna, *xīn* el de un corazón y *zhōng* una bandera clavada en el centro."}, {"ex": ["yue", "xin", "zhong", "ren", "men", "nin"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "paises": ["Países y gente", 1], "nombres": ["Nombres", 3], "caracteres": ["Caracteres de ejemplo", 3], "sonido": ["Para afinar el oído", 2], "extra": ["Frases", 1]},
+"glosses": {"叫/jiào": "llamarse", "是/shì": "ser", "月/yuè": "mes; también luna", "吗/ma": "convierte la frase en pregunta"},
 "exercises": [
   {"k": "gap", "c": "g_shenme", "ask": "x_quecomes", "hole": 2, "opts": ["什么/shénme", "吗/ma", "名字/míngzi"], "es": "¿Qué comes?", "why": "shénme ocupa el sitio de la respuesta."},
   {"k": "gap", "c": "g_shenme", "ask": "x_nombre", "hole": 2, "opts": ["什么/shénme", "吗/ma", "是/shì"], "es": "¿Cómo se llama él?", "why": "shénme míngzi: qué nombre."},
@@ -108,11 +109,11 @@
   {"k": "hear", "c": "son_uv", "syl": "nu3", "opts": ["nǔ", "nǚ"], "why": "u: la lengua se va atrás."},
   {"k": "hear", "c": "son_uv", "syl": "lv4", "opts": ["lǜ", "lù"], "why": "ü: lengua de i, labios de silbar."},
   {"k": "hear", "c": "son_uv", "syl": "lu4", "opts": ["lù", "lǜ"], "why": "u: la lengua se va atrás."},
-  {"k": "dialog", "c": "d_presenta", "d": "d_presenta", "q": "¿A qué se dedica Wang Ming?", "opts": ["Es profesor", "Es estudiante", "Es conductor"], "why": "wǒ shì lǎoshī."},
-  {"k": "dialog", "c": "d_comida", "d": "d_comida", "q": "¿Qué come la segunda voz?", "opts": ["Pato asado", "Hot pot", "Pescado"], "why": "kǎoyā es pato asado."},
-  {"k": "dialog", "c": "d_grupo", "d": "d_grupo", "q": "¿De dónde son?", "opts": ["De España", "De Estados Unidos", "De China"], "why": "Xībānyá rén: españoles."},
-  {"k": "reply", "c": "d_presenta", "heard": "x_quellamas", "opts": ["x_anna", "x_soyes", "x_alumnos"], "why": "Preguntan el nombre: wǒ jiào…"},
-  {"k": "reply", "c": "d_comida", "heard": "x_quecomes", "opts": ["l_pato", "l_si", "x_soyes"], "why": "La respuesta ocupa el sitio de shénme."},
+  {"k": "dialog", "c": "d_presenta", "d": "d_presenta", "q": "¿A qué se dedica Wang Ming?", "opts": ["Es profesor", "Es estudiante", "Es conductor", "Es médico"], "why": "wǒ shì lǎoshī."},
+  {"k": "dialog", "c": "d_comida", "d": "d_comida", "q": "¿Qué come la segunda voz?", "opts": ["Pato asado", "Hot pot", "Pescado", "Fruta"], "why": "kǎoyā es pato asado."},
+  {"k": "dialog", "c": "d_grupo", "d": "d_grupo", "q": "¿De dónde son?", "opts": ["De España", "De Estados Unidos", "De China", "De Japón"], "why": "Xībānyá rén: españoles."},
+  {"k": "reply", "c": "d_presenta", "heard": "x_quellamas", "opts": ["x_anna", "x_soyes", "x_alumnos", "x_estudia"], "why": "Preguntan el nombre: wǒ jiào…"},
+  {"k": "reply", "c": "d_comida", "heard": "x_quecomes", "opts": ["l_pato", "l_si", "x_soyes", "x_anna"], "why": "La respuesta ocupa el sitio de shénme."},
   {"k": "turn", "c": "x_sonalumnos", "from": "他们/tāmen 是/shì 学生/xuésheng 。", "do": "Hazlo pregunta"},
   {"k": "turn", "c": "x_noes", "from": "他/tā 是/shì 中国/Zhōngguó 人/rén 。", "do": "Dilo en negativo"},
   {"k": "turn", "c": "x_anna_usa", "from": "安娜/Ānnà 是/shì 美国/Měiguó 人/rén 。", "do": "Hazlo pregunta"},
@@ -124,7 +125,11 @@
   {"k": "turn", "c": "x_platano", "from": "熊猫/xióngmāo 吃/chī 香蕉/xiāngjiāo 。", "do": "Dilo en negativo"},
   {"k": "turn", "c": "x_alumnos", "from": "我/wǒ 是/shì 学生/xuésheng 。", "do": "Dilo de ti y los demás", "with": ["他们/tāmen"]},
   {"k": "turn", "c": "x_queveis", "from": "你们/nǐmen 看/kàn 猫/māo 。", "do": "Pregunta qué miran", "with": ["吗/ma"]},
-  {"k": "turn", "c": "x_quellamas", "from": "你/nǐ 叫/jiào 安娜/Ānnà 。", "do": "Pregúntale cómo se llama", "with": ["吗/ma"]}
+  {"k": "turn", "c": "x_quellamas", "from": "你/nǐ 叫/jiào 安娜/Ānnà 。", "do": "Pregúntale cómo se llama", "with": ["吗/ma"]},
+  {"k": "which", "c": "g_shi", "ask": "x_noes", "bad": ["他/tā 是/shì 不/bù 中国/Zhōngguó 人/rén 。", "不/bù 他/tā 是/shì 中国/Zhōngguó 人/rén 。", "他/tā 不/bù 中国/Zhōngguó 人/rén 。"], "why": "«No es» se dice bú shì, con las dos palabras y en ese orden."},
+  {"k": "which", "c": "g_shenme", "ask": "x_nombre", "bad": ["什么/shénme 他/tā 叫/jiào 名字/míngzi ？", "他/tā 什么/shénme 叫/jiào 名字/míngzi ？", "他/tā 叫/jiào 名字/míngzi 什么/shénme ？"], "why": "shénme va donde irá la respuesta, delante de míngzi."},
+  {"k": "which", "c": "g_ma", "ask": "x_pescado", "bad": ["吗/ma 你/nǐ 吃/chī 鱼/yú ？", "你/nǐ 吗/ma 吃/chī 鱼/yú ？", "你/nǐ 吃/chī 吗/ma 鱼/yú ？"], "why": "ma siempre cierra la pregunta."},
+  {"k": "which", "c": "g_pais", "ask": "x_soyes", "bad": ["我/wǒ 是/shì 人/rén 西班牙/Xībānyá 。", "我/wǒ 叫/jiào 西班牙/Xībānyá 人/rén 。", "我/wǒ 是/shì 西班牙/Xībānyá 。"], "why": "País más rén: Xībānyá rén, persona de España."}
 ],
 "tones_syl": ["xu", "qi", "si", "ci"]
 }

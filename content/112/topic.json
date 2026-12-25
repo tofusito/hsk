@@ -73,6 +73,7 @@
   {"id": "g_piezas", "title": "Lluvia, mujer y comida", "body": [{"table": {"head": ["Pieza", "Habla de", "Se ve en"], "rows": [["雨", "la lluvia", "雨 雪"], ["女", "mujeres", "姐 妈"], ["饣", "comida", "饭 饮"]]}}, {"ex": ["yu", "jie", "yin"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "utiles": ["Se dice así", 1], "sonido": ["Para afinar el oído", 2], "caracteres": ["Caracteres de ejemplo", 3], "extra": ["Frases", 1]},
+"glosses": {"冷/lěng": "frío; hacer frío", "些/xiē": "unos, algo de", "爱/ài": "encantar, amar", "太/tài": "demasiado"},
 "exercises": [
   {"k": "gap", "c": "zenmeyang", "ask": "x_tiempo", "hole": 2, "opts": ["怎么样/zěnmeyàng", "什么/shénme", "怎么/zěnme"], "es": "¿Qué tiempo hace hoy?", "why": "Qué tal: zěnmeyàng."},
   {"k": "gap", "c": "zenmeyang", "ask": "x_plato", "hole": 3, "opts": ["怎么样/zěnmeyàng", "多少/duōshao", "哪儿/nǎr"], "es": "¿Qué tal está este plato?", "why": "Pides opinión."},
@@ -99,12 +100,12 @@
   {"k": "quiz", "c": "g_piezas", "q": "Ves 饣 a la izquierda de un carácter. ¿De qué suele hablar?", "opts": ["De comida o bebida", "De agua", "De casas"], "say": "yin", "why": "Está en 饭, comida."},
   {"k": "hear", "c": "son_leng", "syl": "re4", "opts": ["rè", "lè"], "why": "Con r: calor."},
   {"k": "hear", "c": "son_leng", "syl": "leng3", "opts": ["lěng", "rěn"], "why": "Con l y final ng: frío."},
-  {"k": "dialog", "c": "d_lluvia", "d": "d_lluvia", "q": "¿Dónde está el paraguas?", "opts": ["En casa", "En la escuela", "En la tienda"], "why": "zài jiā li."},
-  {"k": "dialog", "c": "d_medico", "d": "d_medico", "q": "¿Qué debe comer más?", "opts": ["Fruta", "Pan", "Arroz"], "why": "duō chī xiē shuǐguǒ."},
-  {"k": "dialog", "c": "d_excusas", "d": "d_excusas", "q": "¿Por qué no viene Ana hoy?", "opts": ["Porque hace frío", "Porque llueve", "Porque trabaja"], "why": "tài lěng le."},
-  {"k": "reply", "c": "d_lluvia", "heard": "l_llovera", "opts": ["l_nollueve", "l_queama", "l_paraguas"], "why": "Preguntan si lloverá."},
-  {"k": "reply", "c": "d_medico", "heard": "l_medico", "opts": ["l_queama", "l_nollueve", "l_friodice"], "why": "El médico pregunta qué comes."},
-  {"k": "reply", "c": "d_excusas", "heard": "l_ymanana", "opts": ["l_calordice", "l_paraguas", "l_pan"], "why": "Preguntan por mañana."},
+  {"k": "dialog", "c": "d_lluvia", "d": "d_lluvia", "q": "¿Dónde está el paraguas?", "opts": ["En casa", "En la escuela", "En la tienda", "En el coche"], "why": "zài jiā li."},
+  {"k": "dialog", "c": "d_medico", "d": "d_medico", "q": "¿Qué debe comer más?", "opts": ["Fruta", "Pan", "Arroz", "Pescado"], "why": "duō chī xiē shuǐguǒ."},
+  {"k": "dialog", "c": "d_excusas", "d": "d_excusas", "q": "¿Por qué no viene Ana hoy?", "opts": ["Porque hace frío", "Porque llueve", "Porque trabaja", "Porque está enferma"], "why": "tài lěng le."},
+  {"k": "reply", "c": "d_lluvia", "heard": "l_llovera", "opts": ["l_nollueve", "l_queama", "l_paraguas", "l_pan"], "why": "Preguntan si lloverá."},
+  {"k": "reply", "c": "d_medico", "heard": "l_medico", "opts": ["l_queama", "l_nollueve", "l_friodice", "l_paraguas"], "why": "El médico pregunta qué comes."},
+  {"k": "reply", "c": "d_excusas", "heard": "l_ymanana", "opts": ["l_calordice", "l_paraguas", "l_pan", "l_queama"], "why": "Preguntan por mañana."},
   {"k": "turn", "c": "x_lluvia", "from": "下午/xiàwǔ 不/bú 会/huì 下雨/xiàyǔ 。", "do": "Di que sí lloverá"},
   {"k": "turn", "c": "x_noviene", "from": "他/tā 明天/míngtiān 会/huì 来/lái 。", "do": "Dilo en negativo", "with": ["没/méi"]},
   {"k": "turn", "c": "l_llovera", "from": "下午/xiàwǔ 会/huì 下雨/xiàyǔ 。", "do": "Hazlo pregunta"},
@@ -118,7 +119,11 @@
   {"k": "turn", "c": "x_frio", "from": "今天/jīntiān 很/hěn 冷/lěng 。", "do": "Exagera, con «tài»"},
   {"k": "turn", "c": "x_viene", "from": "你/nǐ 朋友/péngyou 八/bā 点/diǎn 来/lái 。", "do": "Pregunta a qué hora", "with": ["吗/ma"]},
   {"k": "turn", "c": "l_yallueve", "from": "现在/xiànzài 不/bú 下雨/xiàyǔ 。", "do": "Ha cambiado: di que ya llueve"},
-  {"k": "turn", "c": "x_agua", "from": "小/xiǎo 猫/māo 爱/ài 喝/hē 水/shuǐ 。", "do": "Dilo en negativo"}
+  {"k": "turn", "c": "x_agua", "from": "小/xiǎo 猫/māo 爱/ài 喝/hē 水/shuǐ 。", "do": "Dilo en negativo"},
+  {"k": "which", "c": "g_tai", "ask": "x_frio", "bad": ["今天/jīntiān 冷/lěng 太/tài 了/le ！", "今天/jīntiān 是/shì 太/tài 冷/lěng ！", "太/tài 今天/jīntiān 冷/lěng 了/le ！"], "why": "tài y le abrazan la palabra: tài lěng le."},
+  {"k": "which", "c": "g_hui", "ask": "x_noviene", "bad": ["他/tā 明天/míngtiān 会/huì 不/bù 来/lái 。", "他/tā 不/bù 明天/míngtiān 会/huì 来/lái 。", "他/tā 会/huì 来/lái 明天/míngtiān 不/bù 。"], "why": "«No vendrá» es bú huì lái."},
+  {"k": "which", "c": "g_duo", "ask": "x_mucha", "bad": ["天气/tiānqì 很/hěn 热/rè ， 喝/hē 多/duō 水/shuǐ 。", "天气/tiānqì 很/hěn 热/rè ， 喝/hē 水/shuǐ 多/duō 。", "天气/tiānqì 是/shì 热/rè ， 多/duō 喝/hē 水/shuǐ 。"], "why": "Para aconsejar, duō va delante de la acción: duō hē."},
+  {"k": "which", "c": "g_xie", "ask": "x_unafruta", "bad": ["我/wǒ 想/xiǎng 些/xiē 买/mǎi 水果/shuǐguǒ 。", "我/wǒ 想/xiǎng 买/mǎi 水果/shuǐguǒ 些/xiē 。", "我/wǒ 些/xiē 想/xiǎng 买/mǎi 水果/shuǐguǒ 。"], "why": "xiē va justo delante de la cosa."}
 ],
 "tones_syl": ["yu", "qi", "ai"]
 }

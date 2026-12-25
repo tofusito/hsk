@@ -249,14 +249,36 @@ def build(pack, n, redo=(), check=False):
                 if h not in words | seen: err.append(f"{w}: {h} has not been taught")
             if set(goal) & {o["h"] for o in more}: err.append(w + ": `with` repeats a word of the answer")
             e = {"k": "turn", "c": e["c"], "from": start, "do": e["do"], "with": more}
+        if e["k"] == "which":
+            ref(e["ask"], w)
+            if e["ask"] not in by: continue
+            if e["c"] not in nid: err.append(w + ": unknown note")
+            bad = [tokens(b) for b in e["bad"]]
+            for b in bad:
+                tones(b); [x.pop("_v") for x in b if not isinstance(x, str)]
+                for x in b:
+                    if not isinstance(x, str) and x["h"] not in words | seen: err.append(f"{w}: {x['h']} has not been taught")
+            told = ["".join(x["h"] for x in b if not isinstance(x, str)) for b in bad]
+            if len(set(told)) != 3 or {by[e["ask"]]["zh"], *by[e["ask"]]["ok"]} & set(told): err.append(w + ": three different wrong sentences")
+            e = {**e, "bad": bad}
+        if e["k"] in ("dialog", "reply") and len(e["opts"]) != 4: err.append(w + ": four options, the right one first")
+        if e["k"] == "reply" and e["c"] not in dl: err.append(w + ": unknown dialogue")
         if e["k"] == "reply": [ref(o, w) for o in e["opts"] + [e["heard"]]]
         if e["k"] == "dialog" and e["d"] not in dl: err.append(w + ": unknown dialogue")
         if e["k"] == "quiz" and e["c"] not in nid: err.append(w + ": unknown note")
-        if e["k"] not in ("gap", "quiz", "hear", "dialog", "reply", "turn"): err.append(w + ": unknown kind")
+        if e["k"] not in ("gap", "quiz", "hear", "dialog", "reply", "turn", "which"): err.append(w + ": unknown kind")
         if "say" in e: ref(e["say"], w)
         ex.append(e)
+    # every word can be tapped, so every word needs a meaning: its own item or a gloss
+    told = {k.split("/")[0] for k in src.get("glosses", {})} | {i["zh"] for i in items if len([x for x in i["w"] if not isinstance(x, str)]) == 1}
+    for p in {BASE, pack}:
+        for f in glob.glob(p + "/[0-9][0-9][0-9]/topic.json"):
+            if p != pack or f.split("/")[-2] != n:
+                t = read(f); told |= {k.split("/")[0] for k in t.get("glosses", {})}
+                told |= {i["t"].split()[0].split("/")[0] for i in t["items"] if sum("/" in x for x in i["t"].split()) == 1}
+    for x in sorted(words - told): err.append(f"{x}: no meaning, add it to glosses")
     if err: print("ERRORS\n" + "\n".join(err)); sys.exit(1)
-    out = {k: src[k] for k in ("id", "tag", "dialogues", "notes", "groups") if k in src}
+    out = {k: src[k] for k in ("id", "tag", "dialogues", "notes", "groups", "glosses") if k in src}
     if "title" in src:
         t = tokens(src["title"]["t"]); tones(t); [x.pop("_v") for x in t if not isinstance(x, str)]
         out["title"] = {"w": t, "es": src["title"]["es"]}

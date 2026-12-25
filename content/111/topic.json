@@ -74,6 +74,7 @@
   {"id": "g_oreja", "title": "Dos piezas a la izquierda", "body": [{"table": {"head": ["Pieza", "Habla de", "Se ve en"], "rows": [["阝", "terreno y lugares", "院 阳"], ["亻", "personas", "你 他 住"]]}}, {"ex": ["yuan", "yang", "ni", "zhu4"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "utiles": ["Se dice así", 1], "sonido": ["Para afinar el oído", 2], "caracteres": ["Caracteres de ejemplo", 3], "extra": ["Frases", 1]},
+"glosses": {"点/diǎn": "hora en punto", "分/fēn": "minuto", "回/huí": "volver", "前/qián": "antes, delante", "两/liǎng": "dos, para contar cosas"},
 "exercises": [
   {"k": "gap", "c": "g_hora", "ask": "x_ahora", "hole": 3, "opts": ["点/diǎn", "分/fēn", "天/tiān"], "es": "Ahora son las tres de la tarde", "why": "Las horas, con diǎn."},
   {"k": "gap", "c": "g_hora", "ask": "x_minutos", "hole": 4, "opts": ["分/fēn", "点/diǎn", "块/kuài"], "es": "Ahora son las ocho y veinte", "why": "Los minutos, con fēn."},
@@ -100,12 +101,12 @@
   {"k": "hear", "c": "son_dianc", "syl": "dian3", "opts": ["diǎn", "diàn"], "why": "Tercero: baja. Es la hora."},
   {"k": "hear", "c": "son_dianc", "syl": "dian4", "opts": ["diàn", "diǎn"], "why": "Cuarto: cae. Es la electricidad."},
   {"k": "hear", "c": "son_dianc", "syl": "fen1", "opts": ["fēn", "fèn"], "why": "Primero: se queda alto."},
-  {"k": "dialog", "c": "d_tarde", "d": "d_tarde", "q": "¿Llega tarde a clase?", "opts": ["No, es domingo", "Sí, diez minutos", "Sí, una hora"], "why": "jīntiān shì xīngqītiān."},
-  {"k": "dialog", "c": "d_cine", "d": "d_cine", "q": "¿A qué hora cenan?", "opts": ["A las seis", "A las siete", "A las diez"], "why": "liù diǎn chīfàn."},
-  {"k": "dialog", "c": "d_visita", "d": "d_visita", "q": "¿Cuántos días se queda la abuela?", "opts": ["Dos", "Cinco", "Diez"], "why": "liǎng tiān."},
-  {"k": "reply", "c": "d_tarde", "heard": "l_quehora", "opts": ["l_ochodiez", "l_viernes", "l_dosdias"], "why": "Preguntan la hora."},
-  {"k": "reply", "c": "d_cine", "heard": "l_acinehora", "opts": ["l_siete", "l_domingo", "l_dosdias"], "why": "Preguntan a qué hora vais."},
-  {"k": "reply", "c": "d_visita", "heard": "l_cuantos", "opts": ["l_dosdias", "l_ochodiez", "l_viernes"], "why": "Preguntan cuántos días."},
+  {"k": "dialog", "c": "d_tarde", "d": "d_tarde", "q": "¿Llega tarde a clase?", "opts": ["No, es domingo", "Sí, diez minutos", "Sí, una hora", "No, la clase es a las diez"], "why": "jīntiān shì xīngqītiān."},
+  {"k": "dialog", "c": "d_cine", "d": "d_cine", "q": "¿A qué hora cenan?", "opts": ["A las seis", "A las siete", "A las diez", "A las ocho"], "why": "liù diǎn chīfàn."},
+  {"k": "dialog", "c": "d_visita", "d": "d_visita", "q": "¿Cuántos días se queda la abuela?", "opts": ["Dos", "Cinco", "Diez", "Siete"], "why": "liǎng tiān."},
+  {"k": "reply", "c": "d_tarde", "heard": "l_quehora", "opts": ["l_ochodiez", "l_viernes", "l_dosdias", "x_tele"], "why": "Preguntan la hora."},
+  {"k": "reply", "c": "d_cine", "heard": "l_acinehora", "opts": ["l_siete", "l_domingo", "l_dosdias", "x_tele"], "why": "Preguntan a qué hora vais."},
+  {"k": "reply", "c": "d_visita", "heard": "l_cuantos", "opts": ["l_dosdias", "l_ochodiez", "l_viernes", "x_tele"], "why": "Preguntan cuántos días."},
   {"k": "turn", "c": "x_cuando", "from": "你/nǐ 星期一/xīngqīyī 去/qù 北京/Běijīng 。", "do": "Pregunta cuándo", "with": ["吗/ma"]},
   {"k": "turn", "c": "x_vuelve", "from": "妈妈/māma 七/qī 点/diǎn 回/huí 家/jiā 。", "do": "Aclara que es por la noche", "with": ["上午/shàngwǔ"]},
   {"k": "turn", "c": "x_dos", "from": "我/wǒ 有/yǒu 一/yí 个/ge 哥哥/gēge 。", "do": "Di que tienes dos", "with": ["二/èr"]},
@@ -118,7 +119,11 @@
   {"k": "turn", "c": "l_cine", "from": "晚上/wǎnshang 你/nǐ 看/kàn 电影/diànyǐng 。", "do": "Pregúntale si le apetece"},
   {"k": "turn", "c": "x_mediodia", "from": "中午/zhōngwǔ 我/wǒ 吃饭/chīfàn 。", "do": "Di que lo haces en la escuela"},
   {"k": "turn", "c": "x_vive", "from": "我/wǒ 朋友/péngyou 在/zài 日本/Rìběn 。", "do": "Di que vive allí"},
-  {"k": "turn", "c": "x_peli", "from": "星期六/xīngqīliù 我们/wǒmen 看/kàn 电影/diànyǐng 。", "do": "Di que vais a verla", "with": ["在/zài"]}
+  {"k": "turn", "c": "x_peli", "from": "星期六/xīngqīliù 我们/wǒmen 看/kàn 电影/diànyǐng 。", "do": "Di que vais a verla", "with": ["在/zài"]},
+  {"k": "which", "c": "g_hora", "ask": "x_ahora", "bad": ["现在/xiànzài 三/sān 点/diǎn 下午/xiàwǔ 。", "现在/xiànzài 点/diǎn 三/sān 下午/xiàwǔ 。", "现在/xiànzài 下午/xiàwǔ 点/diǎn 三/sān 。"], "why": "De lo grande a lo pequeño: la tarde y luego la hora."},
+  {"k": "which", "c": "g_dos", "ask": "x_dos", "bad": ["我/wǒ 有/yǒu 二/èr 个/ge 哥哥/gēge 。", "我/wǒ 有/yǒu 两/liǎng 哥哥/gēge 。", "我/wǒ 两/liǎng 个/ge 有/yǒu 哥哥/gēge 。"], "why": "Para contar dos cosas es liǎng, con su medida: liǎng ge."},
+  {"k": "which", "c": "g_cuando", "ask": "x_cuando", "bad": ["你/nǐ 去/qù 北京/Běijīng 什么/shénme 时候/shíhou ？", "你/nǐ 去/qù 什么/shénme 时候/shíhou 北京/Běijīng ？", "你/nǐ 什么/shénme 去/qù 时候/shíhou 北京/Běijīng ？"], "why": "shénme shíhou va delante de la acción."},
+  {"k": "which", "c": "g_antes", "ask": "x_antes", "bad": ["请/qǐng 前/qián 九/jiǔ 点/diǎn 回/huí 家/jiā 。", "请/qǐng 回/huí 家/jiā 九/jiǔ 点/diǎn 前/qián 。", "九/jiǔ 点/diǎn 请/qǐng 前/qián 回/huí 家/jiā 。"], "why": "Primero la hora y después qián, todo antes de la acción."}
 ],
 "tones_syl": ["dian", "fen", "wu", "yuan"]
 }

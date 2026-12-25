@@ -15,3 +15,5 @@ function pref(key: string, first: boolean) {
 export const { use: usePinyin, flip: flipPinyin } = pref('pinyin', true)
 /** Without sound nothing plays and every exercise can be solved by reading. */
 export const { get: isMute, use: useMute, flip: flipMute } = pref('mute', false)
+/** Shown until the first word is tapped. */
+export const { use: useTapHint, get: tapHint, flip: hideTapHint } = pref('toca', true)

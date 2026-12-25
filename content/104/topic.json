@@ -80,6 +80,7 @@
   {"id": "g_trazos", "tab": "sonidos", "title": "Trazos y orden", "body": [{"p": "Dos trazos curvos con gancho y dos reglas más para el orden."}, {"table": {"head": ["Trazo o regla", "Nombre", "Se ve en"], "rows": [["vertical que se curva con gancho", "shùwāngōu", "七 儿"], ["horizontal que baja, se curva y engancha", "héngzhéwāngōu", "九 几"], ["de arriba abajo", "", "二 三"], ["de izquierda a derecha", "", "几 八"]]}}, {"p": "*ér* fue el dibujo de un niño y *jǐ*, el de una mesita baja."}, {"ex": ["qi", "er", "jiu", "ji"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "uno": ["La palabra uno", 2], "sonido": ["Para afinar el oído", 2], "caracteres": ["Caracteres de ejemplo", 3], "extra": ["Frases", 1]},
+"glosses": {"一/yí": "un, una", "一/yì": "un, una", "次/cì": "vez, veces", "个/ge": "medida general: una unidad de algo", "的/de": "une al dueño o la descripción con la cosa", "呢/ne": "¿y…?; también, algo que está pasando", "几/jǐ": "cuántos (pocos), qué número", "国/guó": "país"},
 "exercises": [
   {"k": "gap", "c": "g_shei", "ask": "x_quienpez", "hole": 0, "opts": ["谁/shéi", "什么/shénme", "哪/nǎ"], "es": "¿Quién come pescado?", "why": "Preguntas por una persona: shéi."},
   {"k": "gap", "c": "g_shei", "ask": "x_quienson", "hole": 2, "opts": ["谁/shéi", "吗/ma", "呢/ne"], "es": "¿Quiénes son ellos?", "why": "shéi va donde irá la respuesta."},
@@ -114,11 +115,11 @@
   {"k": "hear", "c": "son_ining", "syl": "xing1", "opts": ["xīng", "xīn"], "why": "Cierra la parte de atrás: ng."},
   {"k": "hear", "c": "son_eneng", "syl": "sheng1", "opts": ["shēng", "shēn"], "why": "Cierra la parte de atrás: ng."},
   {"k": "hear", "c": "son_eneng", "syl": "shen1", "opts": ["shēn", "shēng"], "why": "La lengua acaba tras los dientes: n."},
-  {"k": "dialog", "c": "d_paraguas", "d": "d_paraguas", "q": "¿De quién es el paraguas?", "opts": ["De quien contesta", "De quien pregunta", "No se sabe"], "why": "shì wǒ de: es mío."},
-  {"k": "dialog", "c": "d_amiga", "d": "d_amiga", "q": "¿De dónde es Ana?", "opts": ["De España", "De China", "De Estados Unidos"], "why": "Xībānyá rén."},
-  {"k": "dialog", "c": "d_profes", "d": "d_profes", "q": "¿Quién es amigo del abuelo?", "opts": ["El profesor de quien pregunta", "Wang Ming", "Un compañero de clase"], "why": "yéye de péngyou."},
-  {"k": "reply", "c": "d_paraguas", "heard": "x_paraguas", "opts": ["x_esmio", "x_companeros", "x_quepais"], "why": "shéi de pide un dueño: wǒ de."},
-  {"k": "reply", "c": "d_amiga", "heard": "l_pais", "opts": ["l_espana", "l_amiga", "x_esmio"], "why": "Preguntan por el país."},
+  {"k": "dialog", "c": "d_paraguas", "d": "d_paraguas", "q": "¿De quién es el paraguas?", "opts": ["De quien contesta", "De quien pregunta", "No se sabe", "Del profesor"], "why": "shì wǒ de: es mío."},
+  {"k": "dialog", "c": "d_amiga", "d": "d_amiga", "q": "¿De dónde es Ana?", "opts": ["De España", "De China", "De Estados Unidos", "De Japón"], "why": "Xībānyá rén."},
+  {"k": "dialog", "c": "d_profes", "d": "d_profes", "q": "¿Quién es amigo del abuelo?", "opts": ["El profesor de quien pregunta", "Wang Ming", "Un compañero de clase", "El padre de Ana"], "why": "yéye de péngyou."},
+  {"k": "reply", "c": "d_paraguas", "heard": "x_paraguas", "opts": ["x_esmio", "x_companeros", "x_quepais", "x_juntos"], "why": "shéi de pide un dueño: wǒ de."},
+  {"k": "reply", "c": "d_amiga", "heard": "l_pais", "opts": ["l_espana", "l_amiga", "x_esmio", "x_cascos"], "why": "Preguntan por el país."},
   {"k": "turn", "c": "x_quienson", "from": "他们/tāmen 是/shì 同学/tóngxué 。", "do": "Pregunta quiénes son", "with": ["吗/ma"]},
   {"k": "turn", "c": "x_quienpez", "from": "她/tā 吃/chī 鱼/yú 。", "do": "Pregunta quién", "with": ["吗/ma"]},
   {"k": "turn", "c": "x_quepais", "from": "他们/tāmen 是/shì 中国/Zhōngguó 人/rén 。", "do": "Pregunta de qué país son", "with": ["吗/ma"]},
@@ -130,7 +131,11 @@
   {"k": "turn", "c": "x_paraguas", "from": "雨伞/yǔsǎn 是/shì 我/wǒ 的/de 。", "do": "Pregunta de quién es", "with": ["吗/ma"]},
   {"k": "turn", "c": "x_companeros", "from": "他们/tāmen 是/shì 同学/tóngxué 。", "do": "Dilo de ti y los demás"},
   {"k": "turn", "c": "l_pais", "from": "她/tā 是/shì 西班牙/Xībānyá 人/rén 。", "do": "Pregunta de qué país es", "with": ["吗/ma"]},
-  {"k": "turn", "c": "x_juntos", "from": "我们/wǒmen 学习/xuéxí 汉语/Hànyǔ 。", "do": "Di que lo hacéis juntos"}
+  {"k": "turn", "c": "x_juntos", "from": "我们/wǒmen 学习/xuéxí 汉语/Hànyǔ 。", "do": "Di que lo hacéis juntos"},
+  {"k": "which", "c": "g_shei", "ask": "x_quienson", "bad": ["他们/tāmen 谁/shéi 是/shì ？", "谁/shéi 他们/tāmen 是/shì ？", "他们/tāmen 是/shì 什么/shénme ？"], "why": "shéi pregunta por personas y va detrás de shì."},
+  {"k": "which", "c": "g_de", "ask": "x_cascos", "bad": ["她/tā 喜欢/xǐhuan 耳机/ěrjī 的/de 我/wǒ 。", "她/tā 喜欢/xǐhuan 的/de 我/wǒ 耳机/ěrjī 。", "她/tā 喜欢/xǐhuan 我/wǒ 耳机/ěrjī 的/de 。"], "why": "Primero el dueño, luego de y al final la cosa."},
+  {"k": "which", "c": "g_de", "ask": "x_hija", "bad": ["她/tā 是/shì 女儿/nǚ'ér 的/de 老师/lǎoshī 。", "她/tā 的/de 老师/lǎoshī 是/shì 女儿/nǚ'ér 。", "老师/lǎoshī 是/shì 她/tā 的/de 女儿/nǚ'ér 。"], "why": "La hija del profesor: lǎoshī de nǚ'ér, el dueño delante."},
+  {"k": "which", "c": "g_na", "ask": "x_quepais", "bad": ["他们/tāmen 是/shì 国/guó 哪/nǎ 人/rén ？", "哪/nǎ 国/guó 他们/tāmen 是/shì 人/rén ？", "他们/tāmen 哪/nǎ 国/guó 是/shì 人/rén ？"], "why": "nǎ guó rén va junto y detrás de shì."}
 ],
 "tones_syl": ["shi", "zhi", "fan", "wen"]
 }

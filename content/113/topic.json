@@ -71,6 +71,7 @@
   {"id": "g_sol", "title": "El sol y el ojo", "body": [{"p": "Se parecen mucho: el sol lleva un trazo dentro y el ojo dos."}, {"table": {"head": ["Pieza", "Habla de", "Se ve en"], "rows": [["日", "el tiempo", "明 时"], ["目", "los ojos", "眼 睡"]]}}, {"ex": ["ri", "mu", "ming", "shi2", "yan", "shui4"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "utiles": ["Se dice así", 1], "sonido": ["Para afinar el oído", 2], "caracteres": ["Caracteres de ejemplo", 3], "extra": ["Frases", 1]},
+"glosses": {"吧/ba": "suaviza: propone o anima", "给/gěi": "a, para alguien; dar", "也/yě": "también"},
 "exercises": [
   {"k": "gap", "c": "g_ahora", "ask": "x_duerme", "hole": 1, "opts": ["在/zài", "是/shì", "也/yě"], "es": "El abuelo está durmiendo", "why": "Está pasando ahora: zài."},
   {"k": "gap", "c": "g_ahora", "ask": "x_quehace", "hole": 5, "opts": ["呢/ne", "了/le", "吧/ba"], "es": "¿Qué está haciendo tu amigo?", "why": "zài… ne."},
@@ -94,12 +95,12 @@
   {"k": "quiz", "c": "g_ye", "q": "¿Dónde va yě en «yo también voy»?", "opts": ["wǒ yě qù", "yě wǒ qù", "wǒ qù yě"], "why": "Después de la persona."},
   {"k": "quiz", "c": "g_tres", "q": "¿Qué tonos tiene túshūguǎn?", "opts": ["Subida, alto y grave", "Alto, subida y caída", "Caída, alto y grave"], "say": "biblio", "why": "2 + 1 + 3."},
   {"k": "quiz", "c": "g_sol", "q": "¿Cuántos trazos lleva dentro el ojo, 目?", "opts": ["Dos", "Uno", "Tres"], "say": "mu", "why": "El sol, 日, lleva uno."},
-  {"k": "dialog", "c": "d_arroz", "d": "d_arroz", "q": "¿Qué está haciendo Ana?", "opts": ["Arroz", "Té", "Deberes"], "why": "zài zuò mǐfàn ne."},
-  {"k": "dialog", "c": "d_dormilon", "d": "d_dormilon", "q": "¿Qué hace Wang Ming a las once?", "opts": ["Duerme", "Estudia", "Ve una película"], "why": "zài shuìjiào ne."},
-  {"k": "dialog", "c": "d_numero", "d": "d_numero", "q": "¿Dónde está la otra persona?", "opts": ["Detrás", "En casa", "En la escuela"], "why": "zài nǐ hòumiàn ne."},
-  {"k": "reply", "c": "d_arroz", "heard": "l_ana", "opts": ["l_cocino", "l_detras", "l_ochocero"], "why": "Preguntan qué haces."},
-  {"k": "reply", "c": "d_dormilon", "heard": "l_estudia", "opts": ["l_noduerme", "l_ven", "l_cocino"], "why": "Preguntan si estudia."},
-  {"k": "reply", "c": "d_numero", "heard": "l_donde", "opts": ["l_detras", "l_ochocero", "l_ven"], "why": "Preguntan dónde estás."},
+  {"k": "dialog", "c": "d_arroz", "d": "d_arroz", "q": "¿Qué está haciendo Ana?", "opts": ["Arroz", "Té", "Deberes", "Café"], "why": "zài zuò mǐfàn ne."},
+  {"k": "dialog", "c": "d_dormilon", "d": "d_dormilon", "q": "¿Qué hace Wang Ming a las once?", "opts": ["Duerme", "Estudia", "Ve una película", "Come"], "why": "zài shuìjiào ne."},
+  {"k": "dialog", "c": "d_numero", "d": "d_numero", "q": "¿Dónde está la otra persona?", "opts": ["Detrás", "En casa", "En la escuela", "En la tienda"], "why": "zài nǐ hòumiàn ne."},
+  {"k": "reply", "c": "d_arroz", "heard": "l_ana", "opts": ["l_cocino", "l_detras", "l_ochocero", "x_nollueve"], "why": "Preguntan qué haces."},
+  {"k": "reply", "c": "d_dormilon", "heard": "l_estudia", "opts": ["l_noduerme", "l_ven", "l_cocino", "l_detras"], "why": "Preguntan si estudia."},
+  {"k": "reply", "c": "d_numero", "heard": "l_donde", "opts": ["l_detras", "l_ochocero", "l_ven", "x_nollueve"], "why": "Preguntan dónde estás."},
   {"k": "turn", "c": "x_duerme", "from": "爷爷/yéye 睡觉/shuìjiào 。", "do": "Di que lo está haciendo ahora", "with": ["没/méi"]},
   {"k": "turn", "c": "x_tele", "from": "小/xiǎo 狗/gǒu 看/kàn 电视/diànshì 。", "do": "Di que lo está haciendo ahora", "with": ["没/méi"]},
   {"k": "turn", "c": "x_tambien", "from": "我/wǒ 爱/ài 喝/hē 茶/chá 。", "do": "Di que tú también"},
@@ -111,7 +112,11 @@
   {"k": "turn", "c": "x_gusta", "from": "你/nǐ 喜欢/xǐhuan 水果/shuǐguǒ 。", "do": "Pregunta qué fruta", "with": ["吗/ma"]},
   {"k": "turn", "c": "l_estudia", "from": "王明/WángMíng 在/zài 学习/xuéxí 。", "do": "Hazlo pregunta"},
   {"k": "turn", "c": "l_tambienquiero", "from": "他/tā 想/xiǎng 吃/chī 米饭/mǐfàn 。", "do": "Di que tú también"},
-  {"k": "turn", "c": "l_ven", "from": "你/nǐ 来/lái 。", "do": "Suavízalo: es una sugerencia", "with": ["吗/ma"]}
+  {"k": "turn", "c": "l_ven", "from": "你/nǐ 来/lái 。", "do": "Suavízalo: es una sugerencia", "with": ["吗/ma"]},
+  {"k": "which", "c": "g_ahora", "ask": "x_quehace", "bad": ["你/nǐ 朋友/péngyou 做/zuò 在/zài 什么/shénme 呢/ne ？", "在/zài 你/nǐ 朋友/péngyou 做/zuò 什么/shénme 呢/ne ？", "什么/shénme 你/nǐ 朋友/péngyou 在/zài 做/zuò 呢/ne ？"], "why": "zài va delante de la acción y ne cierra."},
+  {"k": "which", "c": "g_nopasa", "ask": "x_nollueve", "bad": ["现在/xiànzài 下雨/xiàyǔ 没/méi 。", "没/méi 现在/xiànzài 下雨/xiàyǔ 。", "现在/xiànzài 下雨/xiàyǔ 了/le 。"], "why": "Si algo no está pasando, méi va delante de la acción."},
+  {"k": "which", "c": "g_gei", "ask": "x_llama", "bad": ["晚上/wǎnshang 我/wǒ 你/nǐ 给/gěi 打/dǎ 电话/diànhuà 。", "晚上/wǎnshang 给/gěi 你/nǐ 我/wǒ 打/dǎ 电话/diànhuà 。", "晚上/wǎnshang 我/wǒ 打/dǎ 给/gěi 你/nǐ 电话/diànhuà 。"], "why": "Quién, a quién con gěi y luego la acción."},
+  {"k": "which", "c": "g_ye", "ask": "x_tambien", "bad": ["也/yě 我/wǒ 爱/ài 喝/hē 茶/chá 。", "我/wǒ 爱/ài 喝/hē 茶/chá 也/yě 。", "我/wǒ 爱/ài 也/yě 喝/hē 茶/chá 。"], "why": "yě va detrás de quién y delante de la acción."}
 ],
 "tones_syl": ["yan", "wei", "ye"]
 }

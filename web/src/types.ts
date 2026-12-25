@@ -19,6 +19,8 @@ export type Dialogue = { id: string; title: string; sum: string; tag?: string; p
 export type Authored =
   | { k: 'gap'; c: string; ask: string; hole: number; opts: Word[]; right: number; es: string; why?: string }
   | { k: 'turn'; c: string; from: Piece[]; do: string; with: Word[] }
+  /** `ask` is the right sentence and `bad` three ways of getting it wrong */
+  | { k: 'which'; c: string; ask: string; bad: Piece[][]; why: string }
   | { k: 'quiz'; c: string; q: string; opts: string[]; say?: string; why: string }
   | { k: 'hear'; c: string; syl: string; opts: string[]; why: string }
   | { k: 'dialog'; c: string; d: string; q: string; opts: string[]; why: string }
@@ -28,6 +30,8 @@ export type Topic = {
   items: Item[]; notes: Note[]; dialogues: Dialogue[]; exercises: Authored[]
   groups: Record<string, [string, number]>
   syls: Record<string, string>; tones_syl: string[]; words: string[]
+  /** meaning in Spanish of the words of a sentence: by «字», or by «字/zì» when the reading matters */
+  glosses: Record<string, string>
 }
 /** One topic can come in parts: the public pack first, then private overlays with a `tag`. */
 export type Part = Partial<Topic> & { id: string; tag?: string }

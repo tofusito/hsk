@@ -76,6 +76,7 @@
   {"id": "g_caja", "title": "Caracteres cerrados", "body": [{"p": "En 四, 国 y 困 una caja rodea todo lo demás."}, {"table": {"head": ["Pieza", "Habla de", "Se ve en"], "rows": [["囗", "encerrar", "国 困"], ["礻", "lo sagrado y los deseos", "祝 视"]]}}, {"ex": ["si", "guo", "kun", "zhu", "shi"]}, {"p": "En 本 la raya marca la raíz del árbol. En 末, la punta."}, {"ex": ["ben", "mo"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "utiles": ["Se dice así", 1], "sonido": ["Para afinar el oído", 2], "caracteres": ["Caracteres de ejemplo", 3], "extra": ["Frases", 1]},
+"glosses": {"本/běn": "medida para libros", "上/shang": "encima, en", "里/li": "dentro, en", "能/néng": "poder"},
 "exercises": [
   {"k": "gap", "c": "g_hay", "ask": "x_mesa", "hole": 2, "opts": ["有/yǒu", "在/zài", "是/shì"], "es": "En la mesa hay tres libros", "why": "Sitio primero: qué hay, con yǒu."},
   {"k": "gap", "c": "g_hay", "ask": "x_nevera", "hole": 2, "opts": ["没有/méiyǒu", "不/bù", "是/shì"], "es": "En la nevera no hay leche", "why": "No hay: méiyǒu."},
@@ -102,12 +103,12 @@
   {"k": "quiz", "c": "g_neutro", "q": "En zhuōzi, ¿cómo suena zi?", "opts": ["Corto y bajo", "Corto y más alto", "Largo y alto"], "say": "zhuozi", "why": "Detrás de un primero queda bajo."},
   {"k": "quiz", "c": "g_sufijos", "q": "¿Cuál acaba en sílaba sin tono?", "opts": ["kùzi", "diànnǎo", "xuéxiào"], "say": "kuzi", "why": "zi suele perder el tono."},
   {"k": "quiz", "c": "g_caja", "q": "Ves una caja que rodea todo el carácter. ¿Qué idea suele dar?", "opts": ["Encerrar", "Caminar", "Beber"], "say": "kun", "why": "Como en atrapado."},
-  {"k": "dialog", "c": "d_movil", "d": "d_movil", "q": "¿Dónde estaba el móvil?", "opts": ["En su mano", "En la mesa", "En la silla"], "why": "zài nǐ shǒu li."},
-  {"k": "dialog", "c": "d_libreria", "d": "d_libreria", "q": "¿Qué no se puede hacer en la tienda?", "opts": ["Tomar café", "Mirar libros", "Preguntar"], "why": "bù néng."},
-  {"k": "dialog", "c": "d_foto", "d": "d_foto", "q": "¿Quién está delante?", "opts": ["Un compañero", "Un profesor", "Nadie"], "why": "wǒ tóngxué Wáng Míng."},
-  {"k": "reply", "c": "d_movil", "heard": "l_mimovil", "opts": ["l_enlamesa", "l_wang", "l_puede"], "why": "Preguntan por el móvil."},
-  {"k": "reply", "c": "d_libreria", "heard": "l_verlibro", "opts": ["l_puede", "l_wang", "l_mano"], "why": "Piden permiso para mirar."},
-  {"k": "reply", "c": "d_foto", "heard": "l_quien", "opts": ["l_wang", "l_enlamesa", "l_nocafe"], "why": "Preguntan quién es."},
+  {"k": "dialog", "c": "d_movil", "d": "d_movil", "q": "¿Dónde estaba el móvil?", "opts": ["En su mano", "En la mesa", "En la silla", "En el coche"], "why": "zài nǐ shǒu li."},
+  {"k": "dialog", "c": "d_libreria", "d": "d_libreria", "q": "¿Qué no se puede hacer en la tienda?", "opts": ["Tomar café", "Mirar libros", "Preguntar", "Comprar"], "why": "bù néng."},
+  {"k": "dialog", "c": "d_foto", "d": "d_foto", "q": "¿Quién está delante?", "opts": ["Un compañero", "Un profesor", "Nadie", "Su hermano"], "why": "wǒ tóngxué Wáng Míng."},
+  {"k": "reply", "c": "d_movil", "heard": "l_mimovil", "opts": ["l_enlamesa", "l_wang", "l_puede", "l_nohay"], "why": "Preguntan por el móvil."},
+  {"k": "reply", "c": "d_libreria", "heard": "l_verlibro", "opts": ["l_puede", "l_wang", "l_mano", "l_nohay"], "why": "Piden permiso para mirar."},
+  {"k": "reply", "c": "d_foto", "heard": "l_quien", "opts": ["l_wang", "l_enlamesa", "l_nocafe", "l_puede"], "why": "Preguntan quién es."},
   {"k": "turn", "c": "x_nevera", "from": "冰箱/bīngxiāng 里/li 有/yǒu 牛奶/niúnǎi 。", "do": "Di que no hay", "with": ["不/bù"]},
   {"k": "turn", "c": "x_nadie", "from": "车/chē 里/li 有/yǒu 人/rén 。", "do": "Di que no hay nadie", "with": ["不/bù"]},
   {"k": "turn", "c": "x_casa", "from": "家/jiā 里/li 有/yǒu 人/rén 。", "do": "Hazlo pregunta"},
@@ -120,7 +121,11 @@
   {"k": "turn", "c": "x_libros", "from": "这/zhè 本/běn 书/shū 是/shì 我/wǒ 的/de 。", "do": "Di que es del profesor"},
   {"k": "turn", "c": "x_mesa", "from": "桌子/zhuōzi 上/shang 有/yǒu 一/yì 本/běn 书/shū 。", "do": "Di que hay tres", "with": ["个/ge"]},
   {"k": "turn", "c": "l_cafeaqui", "from": "我/wǒ 在/zài 这儿/zhèr 喝/hē 咖啡/kāfēi 。", "do": "Pregunta si puedes"},
-  {"k": "turn", "c": "l_nohay", "from": "我/wǒ 后面/hòumiàn 有/yǒu 人/rén 。", "do": "Di que no hay nadie", "with": ["不/bù"]}
+  {"k": "turn", "c": "l_nohay", "from": "我/wǒ 后面/hòumiàn 有/yǒu 人/rén 。", "do": "Di que no hay nadie", "with": ["不/bù"]},
+  {"k": "which", "c": "g_hay", "ask": "x_mesa", "bad": ["桌子/zhuōzi 上/shang 在/zài 三/sān 本/běn 书/shū 。", "有/yǒu 桌子/zhuōzi 上/shang 三/sān 本/běn 书/shū 。", "三/sān 本/běn 书/shū 有/yǒu 桌子/zhuōzi 上/shang 。"], "why": "Primero el sitio, luego yǒu y al final lo que hay."},
+  {"k": "which", "c": "g_haytsta", "ask": "x_orden", "bad": ["爸爸/bàba 的/de 电脑/diànnǎo 有/yǒu 桌子/zhuōzi 上/shang 。", "爸爸/bàba 的/de 电脑/diànnǎo 在/zài 上/shang 桌子/zhuōzi 。", "在/zài 桌子/zhuōzi 上/shang 爸爸/bàba 的/de 电脑/diànnǎo 。"], "why": "Algo concreto está, con zài, y shang va detrás de la mesa."},
+  {"k": "which", "c": "g_hay", "ask": "x_nevera", "bad": ["冰箱/bīngxiāng 里/li 不/bù 有/yǒu 牛奶/niúnǎi 。", "没有/méiyǒu 冰箱/bīngxiāng 里/li 牛奶/niúnǎi 。", "牛奶/niúnǎi 没有/méiyǒu 冰箱/bīngxiāng 里/li 。"], "why": "«No hay» es méiyǒu, nunca bù yǒu, y va detrás del sitio."},
+  {"k": "which", "c": "g_neng", "ask": "x_nopuedo", "bad": ["今天/jīntiān 我/wǒ 能/néng 不/bú 去/qù 学校/xuéxiào 。", "今天/jīntiān 我/wǒ 去/qù 不/bù 能/néng 学校/xuéxiào 。", "今天/jīntiān 不/bù 我/wǒ 能/néng 去/qù 学校/xuéxiào 。"], "why": "«No puedo» es bù néng, delante de la acción."}
 ],
 "tones_syl": ["li", "qian", "hui", "guo"]
 }

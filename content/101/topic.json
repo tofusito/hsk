@@ -94,6 +94,7 @@
   {"id": "g_trazos", "tab": "sonidos", "title": "Cinco trazos y seis caracteres", "body": [{"p": "Para reconocerlos basta con esto. No hace falta escribirlos."}, {"table": {"head": ["Trazo", "Nombre", "Se ve en"], "rows": [["一 horizontal", "héng", "一 二"], ["丨 vertical", "shù", "十 工"], ["丿 cae a la izquierda", "piě", "人 八"], ["丶 punto", "diǎn", "不 六"], ["㇏ cae a la derecha", "nà", "大 天"]]}}, {"ex": ["n1", "n2", "n3", "n10", "n8", "n6"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "clase": ["En clase", 1], "cosas": ["Cosas", 1], "fotos": ["Una sílaba", 2], "numeros": ["Números", 2], "caracteres": ["Caracteres de ejemplo", 3], "ma": ["Una sílaba, cuatro palabras", 2], "doble3": ["Dos terceros seguidos", 2], "frase": ["Saludos", 1], "extra": ["Frases", 1]},
+"glosses": {"不/bù": "no", "一/yī": "uno", "天/tiān": "día; también cielo", "二/èr": "dos, el número", "好/hǎo": "bien, bueno"},
 "exercises": [
   {"k": "gap", "c": "g_persona", "ask": "ninhao", "hole": 0, "opts": ["你/nǐ", "您/nín", "你们/nǐmen"], "es": "Saludas a la directora", "why": "nín muestra respeto a una sola persona."},
   {"k": "gap", "c": "g_persona", "ask": "nimenhao", "hole": 0, "opts": ["你/nǐ", "您/nín", "你们/nǐmen"], "es": "Entras y saludas a toda la mesa", "why": "nǐmen, porque son varias personas."},
@@ -124,18 +125,21 @@
   {"k": "hear", "c": "son_jqx", "syl": "xi1", "opts": ["xī", "jī", "qī"], "why": "jī sin aire, qī con aire, xī es solo aire."},
   {"k": "hear", "c": "son_uv", "syl": "wu3", "opts": ["wǔ", "yǔ"], "why": "yu es una i dicha con los labios redondos."},
   {"k": "hear", "c": "son_uv", "syl": "yu3", "opts": ["yǔ", "wǔ"], "why": "yu es una i dicha con los labios redondos."},
-  {"k": "dialog", "c": "d_perdon", "d": "d_perdon", "q": "¿Quién trata de usted a la otra persona?", "opts": ["La primera voz", "La segunda voz", "Las dos"], "why": "La primera dice nín. La segunda, nǐ."},
-  {"k": "dialog", "c": "d_clase", "d": "d_clase", "q": "¿A quién saluda la primera voz?", "opts": ["A varias personas", "A una sola", "A nadie, se despide"], "why": "Dice nǐmen."},
-  {"k": "dialog", "c": "d_clase", "d": "d_clase", "q": "¿Qué pasa ahora?", "opts": ["Empieza la clase", "Termina la clase", "Hay un descanso"], "why": "shàng kè es empezar la clase. xià kè, terminarla."},
-  {"k": "dialog", "c": "d_ventana", "d": "d_ventana", "q": "¿Qué ve la segunda voz?", "opts": ["Nieve", "Un avión", "Un gato"], "why": "xuě es nieve."},
-  {"k": "reply", "c": "d_perdon", "heard": "x_perdon", "opts": ["x_nopasa", "nimenhao", "x_xiuxi"], "why": "A duìbuqǐ se responde méi guānxi."},
+  {"k": "dialog", "c": "d_perdon", "d": "d_perdon", "q": "¿Qué pasa?", "opts": ["Una se disculpa y la otra le quita importancia", "Se despiden hasta otro día", "Una da las gracias a la otra", "Empieza la clase"], "why": "duìbuqǐ pide perdón y méi guānxi responde que no pasa nada."},
+  {"k": "dialog", "c": "d_clase", "d": "d_clase", "q": "¿A quién saluda la primera voz?", "opts": ["A varias personas", "A una sola", "A nadie, se despide", "A nadie, pide perdón"], "why": "Dice nǐmen."},
+  {"k": "dialog", "c": "d_clase", "d": "d_clase", "q": "¿Qué pasa ahora?", "opts": ["Empieza la clase", "Termina la clase", "Hay un descanso", "Comen todos juntos"], "why": "shàng kè es empezar la clase. xià kè, terminarla."},
+  {"k": "dialog", "c": "d_ventana", "d": "d_ventana", "q": "¿Qué ve la segunda voz?", "opts": ["Nieve", "Un avión", "Un gato", "Un mapa"], "why": "xuě es nieve."},
+  {"k": "reply", "c": "d_perdon", "heard": "x_perdon", "opts": ["x_nopasa", "nimenhao", "x_xiuxi", "x_ditu"], "why": "A duìbuqǐ se responde méi guānxi."},
   {"k": "turn", "c": "x_xiuxi", "from": "你们/nǐmen 现在/xiànzài 休息/xiūxi 。", "do": "Dilo de ti"},
   {"k": "turn", "c": "x_leo", "from": "我/wǒ 看/kàn ， 你/nǐ 读/dú 。", "do": "Al revés: mira el otro y lees tú"},
   {"k": "turn", "c": "x_ditu", "from": "你/nǐ 看/kàn 地图/dìtú 。", "do": "Dilo de usted", "with": ["你们/nǐmen"]},
   {"k": "turn", "c": "x_mapa", "from": "您/nín 看/kàn 地图/dìtú 。", "do": "Díselo a varios amigos", "with": ["你/nǐ"]},
   {"k": "turn", "c": "x_du", "from": "我/wǒ 现在/xiànzài 读/dú ！", "do": "Pídeselo a varios amigos", "with": ["您/nín"]},
   {"k": "turn", "c": "nimenhao", "from": "你/nǐ 好/hǎo ！", "do": "Saluda a varios", "with": ["您/nín"]},
-  {"k": "turn", "c": "ninhao", "from": "你/nǐ 好/hǎo ！", "do": "Saluda de usted", "with": ["你们/nǐmen"]}
+  {"k": "turn", "c": "ninhao", "from": "你/nǐ 好/hǎo ！", "do": "Saluda de usted", "with": ["你们/nǐmen"]},
+  {"k": "which", "c": "g_saludo", "ask": "nimenhao", "bad": ["好/hǎo 你们/nǐmen ！", "你/nǐ 好/hǎo ！", "您/nín 好/hǎo ！"], "why": "nǐmen es para varias personas, y hǎo va detrás."},
+  {"k": "which", "c": "g_verbo", "ask": "x_mapa", "bad": ["地图/dìtú 看/kàn 你们/nǐmen ！", "看/kàn 你们/nǐmen 地图/dìtú ！", "你们/nǐmen 地图/dìtú 看/kàn ！"], "why": "Primero quién, luego la acción y al final lo que miran."},
+  {"k": "which", "c": "g_persona", "ask": "x_ditu", "bad": ["你们/nǐmen 看/kàn ， 地图/dìtú 。", "我/wǒ 看/kàn ， 地图/dìtú 。", "地图/dìtú 看/kàn ， 您/nín 。"], "why": "«Mire», de usted, es nín kàn."}
 ],
 "tones_syl": ["ma", "a", "o", "e", "yi", "wu", "yu"]
 }

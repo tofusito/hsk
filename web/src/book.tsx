@@ -3,13 +3,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon, Thing } from './art'
 import { playFile, stop, usePlaying } from './audio'
 import { Lines, Mute, PlayAll } from './play'
-import { concepts } from './round'
+import { concepts, type Said } from './round'
 import { useMute } from './prefs'
 import { Listen, Say, Tones } from './say'
 import { shifts } from './sheet'
 import { KNOWN } from './srs'
 import { cards, topics, useStatus } from './store'
-import { tonesOf, words, type Block, type Item, type Note, type Topic } from './types'
+import { TapHint } from './tap'
+import { tonesOf, words, type Block, type Dialogue, type Item, type Note, type Topic } from './types'
 
 /** Topic 102 is the second topic of HSK 1. */
 const number = (t: Topic) => Number(t.id.slice(1))
@@ -93,11 +94,11 @@ function Row({ i, t }: { i: Item; t: Topic }) {
   return <li className="border-b border-line py-3">
     <div className="flex items-center gap-2">
       {pic && <Thing pic={i.pic} className="size-12 shrink-0" />}
-      <div className="min-w-0 flex-1"><Say item={i} className="!justify-start" /><p className="text-[17px] leading-6">{i.es} <Tag of={i.tag} /></p>{i.hint && <p className="text-[15px] leading-5 text-mute">{i.hint}</p>}</div>
+      <div className="min-w-0 flex-1"><Say item={i} tap={i.w.length > 1} className="!justify-start" /><p className="text-[17px] leading-6">{i.es} <Tag of={i.tag} /></p>{i.hint && <p className="text-[15px] leading-5 text-mute">{i.hint}</p>}</div>
       <Listen s={i} />
     </div>
     {(i.note || s) && <p className="mt-1.5 text-[15px] leading-5 text-mute">{i.note ?? `${s}.`}</p>}
-    {ex && <button type="button" disabled={mute} onClick={() => void playFile(ex.a)} className="press mt-2 flex w-full items-center gap-2 py-1.5 text-left">{!mute && <Icon n="sound" s={18} />}<span className="text-[16px]"><b className="font-semibold">{ex.py}</b> <span lang="zh-Hans" className="han text-[13px]">{ex.w.map(x => typeof x === 'string' ? x : x.h).join('')}</span> <span className="text-mute">{ex.es}</span></span></button>}
+    {ex && <div className="mt-2 flex items-center gap-2"><div className="min-w-0 flex-1"><Say item={ex} size="s" tap className="!justify-start" /><p className="text-[16px] leading-6 text-mute">{ex.es}</p></div>{!mute && <button type="button" aria-label="Escuchar el ejemplo" onClick={() => void playFile(ex.a)} className="round size-11"><Icon n="sound" s={20} /></button>}</div>}
   </li>
 }
 
@@ -107,7 +108,7 @@ function NoteView({ n, t }: { n: Note; t: Topic }) {
 function BlockView({ b, t }: { b: Block; t: Topic }): ReactNode {
   const get = (id: string) => t.items.find(i => i.id === id)!
   if (b.p) return <p className="max-w-[62ch] text-[17px] leading-7">{b.p.split('*').map((x, i) => i % 2 ? <b key={i} className="font-bold">{x}</b> : x)}</p>
-  if (b.ex) return <ul className="grid gap-x-12 sm:grid-cols-2">{b.ex.map(id => { const i = get(id); return <li key={id} className="flex items-center gap-2 border-b border-line py-2.5"><div className="min-w-0 flex-1"><Say item={i} className="!justify-start" /><p className="text-[16px] leading-6 text-mute">{i.es} <Tag of={i.tag} /></p></div><Listen s={i} /></li> })}</ul>
+  if (b.ex) return <ul className="grid gap-x-12 sm:grid-cols-2">{b.ex.map(id => { const i = get(id); return <li key={id} className="flex items-center gap-2 border-b border-line py-2.5"><div className="min-w-0 flex-1"><Say item={i} tap={i.w.length > 1} className="!justify-start" /><p className="text-[16px] leading-6 text-mute">{i.es} <Tag of={i.tag} /></p></div><Listen s={i} /></li> })}</ul>
   if (b.tones) return <ul>{b.tones.map((id, k) => { const i = get(id); return <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3"><span className="flex w-14 shrink-0 flex-col items-center"><Say item={i} size="l" /></span><span className="order-last min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-0"><span className="block text-[17px] leading-6">{b.say![k]}</span><span className="block text-[15px] text-mute">{i.es}</span></span><span className="ml-auto"><Listen s={i} /></span></li> })}</ul>
   if (b.sounds) return <div className="flex flex-wrap gap-2">{b.sounds.map(([name, f]) => <Snd key={name} name={name} file={t.syls[f]!} />)}</div>
   if (b.table) return <div className="overflow-x-auto"><table className="w-full text-left text-[16px]"><thead><tr>{b.table.head.map(h => <th key={h} className="py-2 pr-3 font-semibold text-mute">{h}</th>)}</tr></thead><tbody>{b.table.rows.map(r => <tr key={r[0]} className="border-t border-soft">{r.map((c, i) => <td key={i} lang={/[\u4e00-\u9fff]/.test(c) ? 'zh-Hans' : undefined} className="py-2.5 pr-3">{c}</td>)}</tr>)}</tbody></table></div>
@@ -116,12 +117,13 @@ function BlockView({ b, t }: { b: Block; t: Topic }): ReactNode {
 const Snd = ({ name, file }: { name: string; file: string }) => { const on = usePlaying() === file, mute = useMute(); return <button type="button" disabled={mute} onClick={() => void playFile(file)} className={`press h-12 min-w-12 rounded-xl px-3 text-[19px] font-semibold ${on ? 'bg-ink text-white' : 'bg-white'}`}>{name}</button> }
 
 function Texts({ t }: { t: Topic }) {
-  const line = (i: Item) => <li key={i.id} className="flex items-center gap-2 border-b border-line py-2.5"><div className="min-w-0 flex-1"><Say item={i} className="!justify-start" /><p className="text-[16px] leading-6 text-mute">{i.es}</p></div><Listen s={i} /></li>
-  const add = t.items.filter(i => i.g === 'extra')
+  const line = (i: Item) => <li key={i.id} className="flex items-center gap-2 border-b border-line py-2.5"><div className="min-w-0 flex-1"><Say item={i} tap={i.w.length > 1} className="!justify-start" /><p className="text-[16px] leading-6 text-mute">{i.es}</p></div><Listen s={i} /></li>
+  const add = t.items.filter(i => i.g === 'extra'), said = (d: Dialogue) => d.lines.map(([who, id]): Said => [who, t.items.find(i => i.id === id)!])
   return <div className="space-y-9">
+    <TapHint />
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">{t.dialogues.map(d => <section key={d.id}>
-      <div className="mb-3 flex items-center gap-3"><div className="min-w-0 flex-1"><h2 className="flex items-center gap-3 text-[21px]">{d.title}<Tag of={d.tag} /></h2><p className="text-[16px] leading-6 text-mute">{d.sum}</p></div><PlayAll d={d} items={t.items} /></div>
-      <Lines d={d} items={t.items} />
+      <div className="mb-3 flex items-center gap-3"><div className="min-w-0 flex-1"><h2 className="flex items-center gap-3 text-[21px]">{d.title}<Tag of={d.tag} /></h2><p className="text-[16px] leading-6 text-mute">{d.sum}</p></div><PlayAll id={d.id} name={d.title} lines={said(d)} /></div>
+      <Lines lines={said(d)} />
       <p className="mt-3 text-[15px] leading-6 text-mute">{d.lines.map(([w, id]) => `${w}: ${t.items.find(i => i.id === id)!.es}`).join(' ')}</p>
     </section>)}</div>
     {add.length > 0 && <section><h2 className="text-[23px]">Más frases</h2><ul className="mt-1 grid gap-x-12 md:grid-cols-2">{add.map(line)}</ul></section>}
@@ -145,7 +147,7 @@ function Radio() {
   const jump = (d: number) => setAt((at + d + list.length) % list.length)
   return <div className="mx-auto grid min-h-[70dvh] max-w-[620px] content-between gap-8 py-6 text-center">
     <p className="text-[17px] leading-6 text-mute">{mute ? 'Estás sin sonido. Actívalo arriba para escuchar.' : 'Cada frase suena normal, lenta y otra vez normal. Repite en los huecos.'}</p>
-    <div><Say item={i} size={tonesOf(i).length < 4 ? 'xl' : 'l'} /><p className="mt-3 text-[20px] leading-7">{i.es}</p>{tonesOf(i).length > 1 && shifts(i) && <p className="mt-1 text-[16px] text-mute">{shifts(i)}</p>}</div>
+    <div><Say item={i} tap={i.w.length > 1} size={tonesOf(i).length < 4 ? 'xl' : 'l'} /><p className="mt-3 text-[20px] leading-7">{i.es}</p>{tonesOf(i).length > 1 && shifts(i) && <p className="mt-1 text-[16px] text-mute">{shifts(i)}</p>}</div>
     <div><div className="flex items-center justify-center gap-5"><button type="button" aria-label="Anterior" className="round size-14" onClick={() => jump(-1)}><Icon n="prev" /></button><button type="button" aria-label={on ? 'Pausa' : 'Empezar'} disabled={mute} className="round size-20 bg-ink text-white disabled:opacity-45" onClick={() => setOn(!on)}><Icon n={on ? 'pause' : 'play'} s={34} /></button><button type="button" aria-label="Siguiente" className="round size-14" onClick={() => jump(1)}><Icon n="next" /></button></div>
       <p className="mt-4 text-[15px] tabular-nums text-mute">{at + 1} de {list.length}</p></div>
   </div>

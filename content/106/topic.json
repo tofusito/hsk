@@ -76,6 +76,7 @@
   {"id": "g_trazos", "tab": "sonidos", "title": "Trazos y estructura", "body": [{"table": {"head": ["Trazo", "Nombre", "Se ve en"], "rows": [["cae a la izquierda y vuelve", "piězhé", "东"], ["curva larga con gancho", "xiégōu", "我 钱"], ["sube hacia la derecha", "tí", "我 打"]]}}, {"p": "Hay caracteres de una sola pieza, como 人 y 中, y otros hechos de partes, como 你 y 做. En los de partes, cada parte se aprieta para que el conjunto quepa en un cuadrado."}, {"p": "*xī* dibujaba un pájaro en su nido: se recoge cuando el sol está al oeste."}, {"ex": ["dong", "xi", "daa", "qian"]}]}
 ],
 "groups": {"vocab": ["Palabras nuevas", 1], "combina": ["Se dice así", 1], "sonido": ["Para afinar el oído", 2], "caracteres": ["Caracteres de ejemplo", 3], "idiomas": ["Idiomas", 1], "extra": ["Frases", 1]},
+"glosses": {"会/huì": "saber hacer algo; también «va a pasar»", "打/dǎ": "golpear; con el teléfono, llamar", "很/hěn": "muy"},
 "exercises": [
   {"k": "gap", "c": "g_hui", "ask": "x_cocino", "hole": 1, "opts": ["会/huì", "很/hěn", "是/shì"], "es": "Sé cocinar", "why": "Saber hacer algo es huì."},
   {"k": "gap", "c": "g_hui", "ask": "x_annahabla", "hole": 2, "opts": ["说/shuō", "写/xiě", "做/zuò"], "es": "Ana sabe hablar chino", "why": "Un idioma se habla: shuō."},
@@ -106,12 +107,12 @@
   {"k": "hear", "c": "son_xj", "syl": "jie3", "opts": ["jiě", "xiě"], "why": "j empieza con un golpe."},
   {"k": "hear", "c": "son_zc", "syl": "zuo4", "opts": ["zuò", "cuò"], "why": "z va sin soplo."},
   {"k": "hear", "c": "son_zc", "syl": "cuo4", "opts": ["cuò", "zuò"], "why": "c lleva soplo."},
-  {"k": "dialog", "c": "d_cocina", "d": "d_cocina", "q": "¿Qué sabe hacer quien contesta?", "opts": ["Comida española", "Comida china", "Comida japonesa"], "why": "Xībānyá cài."},
-  {"k": "dialog", "c": "d_gato", "d": "d_gato", "q": "¿Qué no sabe hacer?", "opts": ["Escribir el carácter", "Leer el carácter", "Decir la palabra"], "why": "bú huì xiě, huì dú."},
-  {"k": "dialog", "c": "d_madre", "d": "d_madre", "q": "¿Por qué la madre habla tan bien?", "opts": ["Es profesora de chino", "Es china", "Vive en Pekín"], "why": "Hànyǔ lǎoshī."},
-  {"k": "reply", "c": "d_cocina", "heard": "l_sabes", "opts": ["l_poco", "l_muy", "l_profe"], "why": "Preguntan si sabes."},
-  {"k": "reply", "c": "d_gato", "heard": "l_como", "opts": ["l_mao", "l_muy", "l_poco"], "why": "Preguntan cómo se dice."},
-  {"k": "reply", "c": "d_madre", "heard": "l_ytu", "opts": ["l_lomio", "l_mao", "l_muy"], "why": "Preguntan si hablas chino."},
+  {"k": "dialog", "c": "d_cocina", "d": "d_cocina", "q": "¿Qué sabe hacer quien contesta?", "opts": ["Comida española", "Comida china", "Comida japonesa", "Nada"], "why": "Xībānyá cài."},
+  {"k": "dialog", "c": "d_gato", "d": "d_gato", "q": "¿Qué no sabe hacer?", "opts": ["Escribir el carácter", "Leer el carácter", "Decir la palabra", "Nada, lo sabe todo"], "why": "bú huì xiě, huì dú."},
+  {"k": "dialog", "c": "d_madre", "d": "d_madre", "q": "¿Por qué la madre habla tan bien?", "opts": ["Es profesora de chino", "Es china", "Vive en Pekín", "Estudia mucho"], "why": "Hànyǔ lǎoshī."},
+  {"k": "reply", "c": "d_cocina", "heard": "l_sabes", "opts": ["l_poco", "l_muy", "l_profe", "l_mao"], "why": "Preguntan si sabes."},
+  {"k": "reply", "c": "d_gato", "heard": "l_como", "opts": ["l_mao", "l_muy", "l_poco", "l_profe"], "why": "Preguntan cómo se dice."},
+  {"k": "reply", "c": "d_madre", "heard": "l_ytu", "opts": ["l_lomio", "l_mao", "l_muy", "x_patorico"], "why": "Preguntan si hablas chino."},
   {"k": "turn", "c": "x_escribir", "from": "弟弟/dìdi 写/xiě 自己/zìjǐ 的/de 名字/míngzi 。", "do": "Di que sabe hacerlo"},
   {"k": "turn", "c": "x_cocino", "from": "我/wǒ 不/bú 会/huì 做/zuò 饭/fàn 。", "do": "Di que sí sabes"},
   {"k": "turn", "c": "x_annahabla", "from": "安娜/Ānnà 说/shuō 汉语/Hànyǔ 。", "do": "Di que sabe hacerlo"},
@@ -124,7 +125,11 @@
   {"k": "turn", "c": "x_patorico", "from": "北京/Běijīng 烤鸭/kǎoyā 不/bù 好吃/hǎochī 。", "do": "Di que está muy rico"},
   {"k": "turn", "c": "l_sabes", "from": "你/nǐ 会/huì 做/zuò 饭/fàn 。", "do": "Hazlo pregunta"},
   {"k": "turn", "c": "x_estecaracter", "from": "我/wǒ 会/huì 写/xiě 大/dà 字/zì 。", "do": "Dilo en negativo"},
-  {"k": "turn", "c": "x_papahabla", "from": "你/nǐ 爸爸/bàba 会/huì 说/shuō 三/sān 国/guó 话/huà 。", "do": "Pregunta cuántos idiomas habla", "with": ["吗/ma"]}
+  {"k": "turn", "c": "x_papahabla", "from": "你/nǐ 爸爸/bàba 会/huì 说/shuō 三/sān 国/guó 话/huà 。", "do": "Pregunta cuántos idiomas habla", "with": ["吗/ma"]},
+  {"k": "which", "c": "g_hui", "ask": "x_annahabla", "bad": ["安娜/Ānnà 说/shuō 会/huì 汉语/Hànyǔ 。", "会/huì 安娜/Ānnà 说/shuō 汉语/Hànyǔ 。", "安娜/Ānnà 说/shuō 汉语/Hànyǔ 会/huì 。"], "why": "huì va delante de lo que sabes hacer."},
+  {"k": "which", "c": "g_hen", "ask": "x_patorico", "bad": ["北京/Běijīng 烤鸭/kǎoyā 是/shì 好吃/hǎochī 。", "北京/Běijīng 烤鸭/kǎoyā 好吃/hǎochī 很/hěn 。", "很/hěn 北京/Běijīng 烤鸭/kǎoyā 好吃/hǎochī 。"], "why": "Con «rico» no se usa shì: hěn va delante de hǎochī."},
+  {"k": "which", "c": "g_zenme", "ask": "x_comohacer", "bad": ["火锅/huǒguō 做/zuò 怎么/zěnme ？", "火锅/huǒguō 做/zuò 什么/shénme ？", "怎么/zěnme 火锅/huǒguō 做/zuò ？"], "why": "zěnme va justo delante de la acción: zěnme zuò."},
+  {"k": "which", "c": "g_hui", "ask": "x_mamacocina", "bad": ["妈妈/māma 会/huì 不/bú 做/zuò 日本/Rìběn 菜/cài 。", "妈妈/māma 会/huì 做/zuò 不/bú 日本/Rìběn 菜/cài 。", "不/bù 妈妈/māma 会/huì 做/zuò 日本/Rìběn 菜/cài 。"], "why": "«No sabe» es bú huì, y después lo que no sabe hacer."}
 ],
 "tones_syl": ["xie", "hao", "zuo", "du"]
 }

@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Icon } from './art'
 import { playFile, position, slow, stop, usePlaying } from './audio'
 import { useMute } from './prefs'
+import { Tap } from './tap'
 import type { Item, Piece, Word } from './types'
 import type { Sound } from './round'
 
@@ -55,7 +56,8 @@ const joined = (w: Piece[]) => w.reduce<Piece[][]>((l, x) => { if (typeof x === 
 /** What Say needs of an item: a sentence that only exists to be changed has no recording. */
 export type Spoken = Pick<Item, 'w' | 'a' | 'm'>
 
-export function Say({ item, size = 'm', light, hide, hole, fill, className = '' }: { item: Spoken; size?: 's' | 'm' | 'l' | 'xl'; light?: boolean; hide?: boolean; hole?: number; fill?: Word; className?: string }) {
+/** `tap` lets every word be touched to see its meaning: never before answering. */
+export function Say({ item, size = 'm', light, hide, hole, fill, tap, className = '' }: { item: Spoken; size?: 's' | 'm' | 'l' | 'xl'; light?: boolean; hide?: boolean; hole?: number; fill?: Word; tap?: boolean; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null), playing = usePlaying()
   useInk(ref, playing === item.a || playing === slow(item.a), item.m)
   let k = -1, last: number | undefined
@@ -64,7 +66,8 @@ export function Say({ item, size = 'm', light, hide, hole, fill, className = '' 
     k++
     const b = last; last = x.t.at(-1)
     if (k === hole && !fill) return <span key={i} className="h-12 w-16 self-end rounded-xl border-2 border-dashed border-mute/50" role="img" aria-label="hueco" />
-    return <Han key={i} w={k === hole && fill ? fill : x} before={b} size={size} light={light} hide={hide} />
+    const han = <Han key={i} w={k === hole && fill ? fill : x} before={b} size={size} light={light} hide={hide} />
+    return tap ? <Tap key={i} w={x}>{han}</Tap> : han
   }
   return <span ref={ref} className={`inline-flex flex-wrap justify-center gap-x-3 gap-y-2 ${className}`}>{joined(item.w).map((g, i) => g.length > 1 ? <span key={i} className="inline-flex gap-x-1">{g.map(cell)}</span> : cell(g[0]!, i))}</span>
 }
