@@ -6,5 +6,8 @@ node_modules
 target
 dist
 __pycache__
-*.db*
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
 .env

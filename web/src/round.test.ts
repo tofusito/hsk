@@ -16,6 +16,11 @@ const a = (at: number, ok: boolean, c = 'x', id = String(at)): Answer => ({ id, 
 
 test('there is something to study', () => expect(open.length).toBeGreaterThan(0))
 
+test('every recording of the public topics is in the repository', () => {
+  const lost = ids.flatMap(n => [...new Set(readFileSync(`../content/${n}/data.json`, 'utf8').match(/[^"]+\.mp3/g))].filter(f => !existsSync(`../content/${f}`)).map(f => `${n}: ${f}`))
+  expect(lost).toEqual([])
+})
+
 // Tens of thousands of checks: a plain comparison is a lot faster than one expect() each.
 const same = (got: unknown, want: unknown, at: string) => { if (got !== want) throw new Error(`${at}: got ${got}, expected ${want}`) }
 
