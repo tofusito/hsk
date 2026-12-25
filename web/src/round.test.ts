@@ -68,12 +68,12 @@ test.each(sets.flatMap(([name, topics]) => topics.map(t => [name, t.id, t, topic
 
 const FAMILY: Record<string, string> = { gap: 'form', which: 'form', build: 'form', turn: 'form', ask: 'talk', reply: 'talk', phrase: 'listen', said: 'listen', hgap: 'listen', hbuild: 'listen', hear: 'vocab', pick: 'vocab', scene: 'vocab', use: 'vocab' }
 const tally = (l: Ex[]) => { const n: Record<string, number> = {}; for (const e of l) { const f = FAMILY[e.type] ?? 'other'; n[f] = (n[f] ?? 0) + 1 } return n }
-test.each(sets)('%s: a round is ten different concepts: 5 of sentences and grammar, 2 of listening comprehension, 2 of listening, 1 of vocab, and opens without sound', (_, topics) => {
+test.each(sets)('%s: a round is ten different concepts: 4 of sentences and grammar, 2 of dialogue listening, 3 of listening, 1 of vocab, and opens without sound', (_, topics) => {
   for (const scope of [topics, ...topics.map(t => [t])]) for (let s = 1; s < (scope.length > 1 ? 60 : 8); s++) {
     const r = round(scope, new Map(), T0, rng(s * 104729), { all: topics })
     expect(new Set(r.map(e => e.c)).size).toBe(10)
     expect(ears(r[0]!)).toBe(false)
-    expect(tally(r)).toEqual({ form: 5, talk: 2, listen: 2, vocab: 1 })
+    expect(tally(r)).toEqual({ form: 4, talk: 2, listen: 3, vocab: 1 })
     if (scope.length > 9) expect(new Set(r.map(e => e.topic)).size).toBe(10)
   }
 }, 60_000)
@@ -198,10 +198,103 @@ test('progress summary computes today count, streak, 14-day history and per-topi
   expect(s.days.at(-1)!.total).toBe(2)
   expect(s.days.at(-2)!.total).toBe(1)
   expect(s.days.at(-3)!.total).toBe(1)
-  expect(s.byTopic.get('101')).toMatchObject({ total: 3, mastered: 1, learning: 1, fresh: 1, answered: 3, right: 1 })
-  expect(s.byTopic.get('102')).toMatchObject({ total: 2, mastered: 1, learning: 0, fresh: 1, due: 0, answered: 1, right: 1 })
+  // A single correct answer puts a concept in learning, not mastered.
+  expect(s.byTopic.get('101')).toMatchObject({ total: 3, mastered: 0, learning: 2, fresh: 1, answered: 3, right: 1 })
+  expect(s.byTopic.get('102')).toMatchObject({ total: 2, mastered: 0, learning: 1, fresh: 1, due: 0, answered: 1, right: 1 })
   // Yesterday streak still counts before the first answer today
   const sYesterday = summarize(list, log.slice(0, 2), fold(log.slice(0, 2)), now)
   expect(sYesterday.today).toBe(0)
   expect(sYesterday.streak).toBe(2)
+})
+
+test('mastery requires two spaced correct answers, not one or same-day repeats', () => {
+  const list = [{ id: '101', concepts: ['101:a'] }]
+  const oneRight = [a(T0, true, '101:a', '1')]
+  expect(summarize(list, oneRight, fold(oneRight), T0).byTopic.get('101')).toMatchObject({ mastered: 0, learning: 1 })
+  const sameDay = [...oneRight, a(T0 + 1000, true, '101:a', '2'), a(T0 + 2000, true, '101:a', '3')]
+  expect(summarize(list, sameDay, fold(sameDay), T0 + 3000).byTopic.get('101')).toMatchObject({ mastered: 0, learning: 1 })
+  const spaced = [...oneRight, a(T0 + 3 * DAY, true, '101:a', '2')]
+  expect(summarize(list, spaced, fold(spaced), T0 + 3 * DAY).byTopic.get('101')).toMatchObject({ mastered: 1, learning: 0 })
+})
+
+test('ask and reply count toward listening adaptation, while read does not', () => {
+  const askAns: Answer = { id: '1', at: T0, c: '101:d1', k: 'ask', ok: true }
+  const replyAns: Answer = { id: '2', at: T0 + 1, c: '101:d2', k: 'reply', ok: true }
+  const readAns: Answer = { id: '3', at: T0 + 2, c: '101:s1', k: 'read', ok: true }
+  expect(level([askAns]).listen).toBe(START.listen + 1)
+  expect(level([replyAns]).listen).toBe(START.listen + 1)
+  expect(level([readAns]).listen).toBe(START.listen)
+  expect(level([{ ...askAns, ok: false }]).listen).toBe(START.listen - 2)
+  expect(level([{ ...replyAns, ok: false }]).listen).toBe(START.listen - 2)
+  expect(fold([askAns]).get('101:d1')!.next.listen).toBe(1)
+  expect(fold([replyAns]).get('101:d2')!.next.listen).toBe(2)
+  expect(fold([readAns]).get('101:s1')!.next.listen).toBeUndefined()
+})
+
+test('muted reply emits type read and restores to reply when unmuted', () => {
+  const t = open.find(x => x.items.length && concepts(x).some(c => c.ways.talk?.[0]!.some(k => x.exercises[Number(k.slice(1))]?.k === 'reply')))!
+  const c = concepts(t).find(x => x.ways.talk?.[0]!.some(k => t.exercises[Number(k.slice(1))]?.k === 'reply'))!
+  const k = c.ways.talk![0]!.find(w => t.exercises[Number(w.slice(1))]?.k === 'reply')!
+  const muted = make(t, c, k, rng(7), { mute: true, all: open })
+  expect(muted.type).toBe('read')
+  expect(muted.ear).toBe(false)
+  const audio = adapt(open, muted, rng(8), false)
+  expect(audio.type).toBe('reply')
+  expect(audio.ear).toBe(true)
+})
+
+test('focus modes work on full course and every single topic without blocking, and mute listen falls back to reading', () => {
+  for (const focus of ['mixed', 'listen', 'gram', 'form'] as const) {
+    const full = round(open, new Map(), T0, rng(123), { all: open, focus })
+    expect(full.length).toBe(10)
+    expect(new Set(full.map(e => e.c)).size).toBe(10)
+    const tf = tally(full)
+    if (focus === 'listen') expect((tf.listen ?? 0) + (tf.talk ?? 0)).toBe(10)
+    if (focus === 'gram') expect(full.filter(e => e.type === 'gap' || e.type === 'which').length).toBeGreaterThanOrEqual(5)
+    if (focus === 'form') expect(tf.form ?? 0).toBeGreaterThanOrEqual(7)
+
+    const quiet = round(open, new Map(), T0, rng(123), { all: open, focus, mute: true })
+    expect(quiet.length).toBe(10)
+    expect(quiet.some(ears)).toBe(false)
+
+    for (const t of open) {
+      const single = round([t], new Map(), T0, rng(321), { all: open, focus })
+      expect(single.length).toBe(10)
+      expect(new Set(single.map(e => e.c)).size).toBe(10)
+    }
+  }
+})
+
+test('default mixed rounds prioritize Spanish meaning (said) over sound matching (phrase) and stay varied when short', () => {
+  const all = Array.from({ length: 40 }, (_, s) => round(open, new Map(), T0, rng(s * 991 + 3), { all: open, level: { form: 0, listen: 0, vocab: 0 } })).flat()
+  const saidCount = all.filter(e => e.type === 'said').length
+  const phraseCount = all.filter(e => e.type === 'phrase').length
+  expect(saidCount).toBeGreaterThan(phraseCount * 1.4)
+
+  const short = round(open, new Map(), T0, rng(55), { all: open, size: 5 })
+  expect(short.length).toBe(5)
+  expect(new Set(short.map(e => FAMILY[e.type])).size).toBeGreaterThanOrEqual(3)
+  expect(short.filter(e => FAMILY[e.type] === 'listen' || FAMILY[e.type] === 'talk').length).toBeGreaterThanOrEqual(2)
+})
+
+test('retrying a missed choose exercise shuffles options and moves the right answer letter', () => {
+  const t = open[0]!
+  const c = concepts(t).find(x => x.ways.listen?.[0]!.includes('said'))!
+  const first = make(t, c, 'said', rng(17), { all: open })
+  expect(first.kind).toBe('choose')
+  if (first.kind !== 'choose') return
+  const rightOpt = first.opts[first.right]!
+  const retried = retry(open, first, rng(17), false)
+  expect(retried.kind).toBe('choose')
+  if (retried.kind !== 'choose') return
+  expect(retried.opts.length).toBe(first.opts.length)
+  expect(retried.opts[retried.right]).toEqual(rightOpt)
+  expect(retried.right).not.toBe(first.right)
+})
+
+test('round terminates cleanly when a topic has fewer than size concepts', () => {
+  const tiny = { ...open[0]!, items: open[0]!.items.slice(0, 3), dialogues: [], notes: [], exercises: [] }
+  const out = round([tiny], new Map(), T0, rng(1), { all: open, size: 10 })
+  expect(out.length).toBeLessThanOrEqual(3)
+  expect(out.length).toBeGreaterThan(0)
 })

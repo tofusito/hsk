@@ -1,15 +1,13 @@
 # HSK
 
-A calm review app for Chinese, made to follow the HSK levels. It opens straight into a round of ten questions, about two minutes. No streaks, no points, no account.
+Continuous Chinese practice with four modes. Start with a mix or focus on listening, grammar or sentence building across the course or within one topic.
 
-- **Every round mixes every topic.** With 7 topics you get all 7. With 30, ten different ones, and the rest take their turn next.
-- **Mostly sentences.** Out of ten questions, four are about making a sentence, three about recognising words by ear, two about vocabulary and one about tones or saying it yourself. Theory stays in the topic pages.
-- **It gets harder as you get better.** Making a sentence goes from filling one gap, to ordering tiles, to transforming it ("ask where", "make it negative"). Listening goes from tapping the words you heard, to the missing word, to building all of it by ear. Sentences too long to hold in your head keep to the gaps. A miss goes one step down.
-- **Spaced repetition.** A miss comes back at the end of the round, a word inside another sentence, and again in ten minutes. What you know waits days, then weeks.
+- **Listen for meaning.** Five slots in each mixed set of ten focus on listening, including conversations and choosing a reply. Replay at normal or slow speed. Silent mode switches to reading.
+- **Learn from mistakes.** Compare your answer with the correction, tap words for Spanish meanings and try again a few questions later. No microphone required.
+- **Practise over time.** The app schedules reviews from your answer history. A single correct answer no longer counts as mastery.
+- **Track progress.** Check daily activity and revisit individual topics without ending a session.
 - **Pinyin first**, characters small underneath.
 - **Tones as strokes you can see**, following the voice, including the changes between neighbouring syllables.
-- **Listening everywhere**: normal and slow speed, a hands-free mode, and "now you say it" with your own recording, which never leaves the device.
-- **Silent mode** for when you cannot listen: one tap, nothing plays, and reading takes the place of listening.
 - **Light**: the server only hands out files, and slow speed is the same recording stretched on the device.
 - **Works offline** and installs on a phone or tablet. Progress is shared between devices through your own server.
 

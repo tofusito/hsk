@@ -109,7 +109,7 @@ export const concepts = kept((t: Topic): Concept[] => {
       c: `${t.id}:${i.id}`, tier: t.groups[i.g]?.[1] ?? 1,
       ways: isWord(i)
         ? { vocab: [['hear', 'pick', ...(i.pic ? ['scene', 'scene'] : [])], ...(!LOOSE.has(h) && withWord(t, h).length ? [['use']] : [])] }
-        : { form: [gaps.length ? gaps : ['gap'], size > LONG ? [] : ['build'], byHand(e => e.k === 'turn' && e.c === i.id)], listen: [syllables(i) > WIDE ? ['said'] : ['phrase', 'said'], ['hgap'], size > LONG ? [] : ['hbuild']], read: [['said']] },
+        : { form: [gaps.length ? gaps : ['gap'], size > LONG ? [] : ['build'], byHand(e => e.k === 'turn' && e.c === i.id)], listen: [syllables(i) > WIDE ? ['said'] : ['said', 'said', 'said', 'phrase'], ['hgap'], size > LONG ? [] : ['hbuild']], read: [['said']] },
     }
   })
   const more = (family: Family, ids: string[], ok: (e: Authored) => boolean) => ids.flatMap((id): Concept[] => {
@@ -181,7 +181,7 @@ export function make(t: Topic, concept: Concept, kind: string, r: Rnd, { mute = 
     }
     if (e.k === 'reply') {
       const item = get(e.heard), opts = e.opts.map(get)
-      return { ...base, ...cue(item), kind: 'choose', type: 'reply', title: titles.reply, talk: [['A', item], ['B', opts[0]!]], ...mixed(opts.map(i => ({ w: words(i.w) })), 0), why: e.why, answer: opts[0]! }
+      return { ...base, ...cue(item), kind: 'choose', type: mute ? 'read' : 'reply', title: titles.reply, talk: [['A', item], ['B', opts[0]!]], ...mixed(opts.map(i => ({ w: words(i.w) })), 0), why: e.why, answer: opts[0]! }
     }
     if (e.k === 'turn') {
       const item = get(e.c), units = words(item.w), left = units.map(w => w.h), extra: Word[] = []
@@ -240,9 +240,26 @@ export function make(t: Topic, concept: Concept, kind: string, r: Rnd, { mute = 
   return { ...base, kind: 'choose', type: 'pick', title: '¿Cómo se dice?', es: item.es, hint: item.hint, ...mixed(list.map(i => ({ w: words(i.w), py: i.py })), 0), answer: item }
 }
 
-/** The order of a round. It opens with something to read, because browsers stay silent until the first touch. */
-const ROUND: Family[] = ['form', 'talk', 'gram', 'listen', 'form', 'talk', 'vocab', 'form', 'listen', 'gram']
-const QUIET: Family[] = ['form', 'talk', 'gram', 'read', 'form', 'talk', 'vocab', 'form', 'read', 'gram']
+/** Focus mode for a round: default `mixed` prioritises listening (at least 5/10). */
+export type Focus = 'mixed' | 'listen' | 'gram' | 'form'
+const PLANS: Record<Focus, { audio: Family[]; quiet: Family[] }> = {
+  mixed: {
+    audio: ['form', 'listen', 'talk', 'gram', 'listen', 'talk', 'form', 'listen', 'vocab', 'gram'],
+    quiet: ['form', 'read', 'talk', 'gram', 'read', 'talk', 'form', 'read', 'vocab', 'gram'],
+  },
+  listen: {
+    audio: ['listen', 'talk', 'listen', 'listen', 'talk', 'listen', 'talk', 'listen', 'listen', 'listen'],
+    quiet: ['read', 'talk', 'read', 'read', 'talk', 'read', 'talk', 'read', 'read', 'read'],
+  },
+  gram: {
+    audio: ['gram', 'form', 'gram', 'form', 'gram', 'talk', 'gram', 'form', 'gram', 'vocab'],
+    quiet: ['gram', 'form', 'gram', 'form', 'gram', 'talk', 'gram', 'form', 'gram', 'vocab'],
+  },
+  form: {
+    audio: ['form', 'form', 'talk', 'form', 'form', 'gram', 'form', 'form', 'listen', 'form'],
+    quiet: ['form', 'form', 'talk', 'form', 'form', 'gram', 'form', 'form', 'read', 'form'],
+  },
+}
 /** The step to ask: the nearest one below that exists. */
 const rung = (steps: string[][], n: number) => { for (let k = Math.min(n, steps.length - 1); k >= 0; k--) if (steps[k]!.length) return steps[k]!; return steps.find(s => s.length) ?? [] }
 /** Where a new sentence starts: around the level, now and then one step up or down. */
@@ -252,8 +269,8 @@ const without = (kinds: string[], ...drop: (string | undefined)[]) => { const re
 /** The sentence of a grammar exercise has already been in the round. */
 const shown = (x: { t: Topic }, kind: string, seen: ReadonlySet<string>) => { const e = x.t.exercises[Number(kind.slice(1))]!; return 'ask' in e && seen.has(e.ask) }
 
-export type Options = { size?: number; mute?: boolean; level?: Level; all?: Topic[]; recent?: ReadonlySet<string>; turns?: Map<string, number> }
-export function round(topics: Topic[], cards: Map<string, Card>, now: number, r: Rnd, { size = 10, mute = false, level = START, all = topics, recent, turns: seedTurns }: Options = {}): Ex[] {
+export type Options = { size?: number; mute?: boolean; level?: Level; all?: Topic[]; recent?: ReadonlySet<string>; turns?: Map<string, number>; focus?: Focus }
+export function round(topics: Topic[], cards: Map<string, Card>, now: number, r: Rnd, { size = 10, mute = false, level = START, all = topics, recent, turns: seedTurns, focus = 'mixed' }: Options = {}): Ex[] {
   const pool = topics.flatMap(t => concepts(t).map(x => ({ ...x, t, topic: t.id })))
   type Row = typeof pool[number]
   const by = new Map(pool.map(x => [x.c, x])), used = new Set<string>(), turns = new Map(seedTurns)
@@ -264,7 +281,8 @@ export function round(topics: Topic[], cards: Map<string, Card>, now: number, r:
     const picked = choose(cool.length >= n ? cool : avail, cards, now, n, r, fresh, turns)
     return picked.map(c => { used.add(c); return by.get(c)! })
   }
-  const order = Array.from({ length: size }, (_, i) => (mute ? QUIET : ROUND)[i % 10]!), count = (f: Family) => order.filter(x => x === f).length
+  const plan = PLANS[focus][mute ? 'quiet' : 'audio']
+  const order = Array.from({ length: size }, (_, i) => plan[i % plan.length]!), count = (f: Family) => order.filter(x => x === f).length
   /** A sentence is seen once in a round, whatever the question. */
   const seen = new Set<string>()
   const deal = (x: Row, kind: string) => {
@@ -295,7 +313,39 @@ export function round(topics: Topic[], cards: Map<string, Card>, now: number, r:
   const low = steps.filter(x => x < 2)
   hand.form = shuffle([...turned, ...take(pool.filter(x => x.ways.form), steps.length - turned.length, turned.length ? 0 : 1).map((x, i) => form(x, cards.get(x.c)?.next.form ?? low[i] ?? 1))], r)
 
-  return order.flatMap(f => hand[f].splice(0, 1))
+  const out = order.flatMap(f => hand[f].splice(0, 1))
+  if (out.length < size) {
+    const fallback: Family[] = mute
+      ? ['read', 'form', 'gram', 'talk', 'vocab']
+      : focus === 'listen'
+        ? ['listen', 'talk', 'form', 'gram', 'vocab']
+        : focus === 'gram'
+          ? ['gram', 'form', 'talk', 'listen', 'vocab']
+          : ['form', 'listen', 'gram', 'talk', 'vocab']
+    while (out.length < size) {
+      let added = false
+      for (const f of fallback) {
+        const avail = pool.filter(x => x.ways[f]?.length && !used.has(x.c))
+        if (!avail.length) continue
+        const [x] = take(avail, 1, 0)
+        if (!x) continue
+        let k: string
+        if (f === 'read') k = 'said'
+        else if (f === 'talk' || f === 'gram') {
+          const kinds = x.ways[f]![0]!, open = kinds.filter(w => !shown(x, w, seen))
+          k = one(open.length ? open : kinds, r)
+        } else {
+          const step = cards.get(x.c)?.next[f] ?? (f === 'vocab' ? 0 : start(level[f], r))
+          k = one(rung(x.ways[f]!, step), r)
+        }
+        out.push(deal(x, k))
+        added = true
+        break
+      }
+      if (!added) break
+    }
+  }
+  return out
 }
 
 /** The same question for the other mode when the sound is switched in the middle of a round. */
@@ -306,10 +356,25 @@ export function adapt(topics: Topic[], e: Ex, r: Rnd, mute: boolean): Ex {
   return make(t, c, kind, r, { mute, all: topics })
 }
 
-/** What to ask when a miss comes back later in the round: a word returns inside another sentence, the rest as it was. */
+/** Re-order options/tiles so a retried miss never keeps the answer at the same letter. */
+function reshuffle(e: Ex, r: Rnd): Ex {
+  if (e.kind === 'choose') {
+    const order = shuffle(e.opts.map((o, i) => [o, i] as const), r)
+    if (order.length > 1 && order.findIndex(([, i]) => i === e.right) === e.right) order.push(order.shift()!)
+    return { ...e, opts: order.map(([o]) => o), right: order.findIndex(([, i]) => i === e.right) }
+  }
+  if (e.kind === 'scene') {
+    const order = shuffle(e.things.map((t, i) => [t, i] as const), r)
+    if (order.length > 1 && order.findIndex(([, i]) => i === e.right) === e.right) order.push(order.shift()!)
+    return { ...e, things: order.map(([t]) => t), right: order.findIndex(([, i]) => i === e.right) }
+  }
+  return { ...e, tiles: shuffle(e.tiles, r) }
+}
+
+/** What to ask when a miss comes back later in the round: a word returns inside another sentence, the rest reshuffled. */
 export function retry(topics: Topic[], e: Ex, r: Rnd, mute: boolean): Ex {
   const t = topics.find(x => x.id === e.topic)!, c = concepts(t).find(x => x.c === e.c)!
-  if (!['hear', 'pick', 'scene', 'use'].includes(e.type) || !c.ways.vocab?.[1]) return e
+  if (!['hear', 'pick', 'scene', 'use'].includes(e.type) || !c.ways.vocab?.[1]) return reshuffle(e, r)
   const x = make(t, c, 'use', r, { mute, all: topics, not: new Set(e.answer ? [e.answer.id] : []) })
   return x.answer?.id === e.answer?.id ? make(t, c, 'hear', r, { mute, all: topics }) : x
 }

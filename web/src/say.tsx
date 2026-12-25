@@ -1,8 +1,8 @@
 /** Chinese on screen: tone strokes, pinyin, characters. The strokes fill while the audio plays. */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Icon } from './art'
-import { playFile, position, slow, stop, usePlaying } from './audio'
-import { useMute } from './prefs'
+import { playFile, position, slow, stop, useAudioBusy, useAudioError, usePlaying } from './audio'
+import { flipMute, useMute } from './prefs'
 import { Tap } from './tap'
 import type { Item, Piece, Word } from './types'
 import type { Sound } from './round'
@@ -72,13 +72,38 @@ export function Say({ item, size = 'm', light, hide, hole, fill, tap, className 
   return <span ref={ref} className={`inline-flex flex-wrap justify-center gap-x-3 gap-y-2 ${className}`}>{joined(item.w).map((g, i) => g.length > 1 ? <span key={i} className="inline-flex gap-x-1">{g.map(cell)}</span> : cell(g[0]!, i))}</span>
 }
 
+/** Inline notice when audio fails to load or autoplay is blocked, with retry and reading fallback. */
+export function AudioFallback({ kind, onRetry, onMute }: { kind: 'blocked' | 'load'; onRetry: () => void; onMute?: () => void }) {
+  const switchMute = onMute ?? (() => { stop(); flipMute() })
+  return <div role="alert" data-testid="audio-error" className="audio-error">
+    <p className="flex items-center justify-center gap-1.5 text-[14px] leading-5 text-bad">
+      <Icon n="alert" s={16} />
+      <span>{kind === 'blocked' ? 'Toca para escuchar el audio' : 'No se pudo cargar el audio'}</span>
+    </p>
+    <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+      <button type="button" data-testid="audio-retry" onClick={onRetry} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)]">
+        <Icon n="retry" s={16} />Reintentar
+      </button>
+      {kind === 'load' && <button type="button" data-testid="audio-read-fallback" onClick={switchMute} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-soft px-4 text-[14px] font-semibold text-ink">
+        <Icon n="mute" s={16} />Seguir leyendo
+      </button>}
+    </div>
+  </div>
+}
+
 /** Big: the play button sits on the axis of the page, with `side` at its left. */
-export function Listen({ s, big, side }: { s: Sound; big?: boolean; side?: ReactNode }) {
-  const p = usePlaying(), mute = useMute(), on = p === s.a, lento = p === slow(s.a)
+export function Listen({ s, big, side, onMute }: { s: Sound; big?: boolean; side?: ReactNode; onMute?: () => void }) {
+  const p = usePlaying(), busy = useAudioBusy(), err = useAudioError(), mute = useMute()
+  const on = p === s.a, lento = p === slow(s.a), loading = busy === s.a || busy === slow(s.a)
+  const failed = err?.target === s.a ? err : undefined
   if (mute) return null
-  return <span className={big ? 'grid grid-cols-[4rem_auto_4rem] items-center justify-items-center gap-1' : 'inline-flex shrink-0 items-center gap-1'}>
-    {big && <span>{side}</span>}
-    <button type="button" className={`round ${big ? 'size-16 bg-ink text-white' : 'size-11'}`} aria-label={on ? 'Parar' : 'Escuchar'} onClick={() => on ? stop() : void playFile(s.a)}><Icon n={on ? 'pause' : big ? 'play' : 'sound'} s={big ? 28 : 22} /></button>
-    <button type="button" className={`press h-11 rounded-full px-3 text-[15px] ${lento ? 'font-semibold text-ink' : 'text-mute'}`} aria-label={lento ? 'Parar' : 'Más lento'} onClick={() => lento ? stop() : void playFile(s.a, true)}>Lento</button>
+  return <span className={big ? 'flex flex-col items-center gap-2' : 'inline-flex shrink-0 flex-col items-end gap-1'}>
+    <span className={big ? 'grid grid-cols-[4rem_auto_4rem] items-center justify-items-center gap-1' : 'inline-flex shrink-0 items-center gap-1'}>
+      {big && <span>{side}</span>}
+      <button type="button" data-testid={big ? 'play-main' : undefined} aria-busy={loading || undefined} className={`round ${big ? 'size-16 bg-ink text-white' : 'size-11'}`} aria-label={on ? 'Parar' : 'Escuchar'} onClick={() => on ? stop() : void playFile(s.a)}><Icon n={on ? 'pause' : big ? 'play' : 'sound'} s={big ? 28 : 22} /></button>
+      <button type="button" data-testid={big ? 'play-slow' : undefined} className={`press h-11 rounded-full px-3 text-[15px] ${lento ? 'font-semibold text-ink' : 'text-mute'}`} aria-label={lento ? 'Parar' : 'Más lento'} aria-pressed={lento} onClick={() => lento ? stop() : void playFile(s.a, true)}>Lento</button>
+    </span>
+    {failed && big && <AudioFallback kind={failed.kind} onRetry={() => void playFile(s.a)} onMute={onMute} />}
+    {failed && !big && <button type="button" data-testid="audio-retry" onClick={() => void playFile(s.a)} className="text-[13px] font-semibold text-bad underline">Reintentar audio</button>}
   </span>
 }

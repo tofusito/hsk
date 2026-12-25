@@ -15,5 +15,7 @@ const P: Record<string, string> = {
   ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', next: '<path d="M6 5l9 7-9 7zM18 5v14" fill="currentColor"/>', prev: '<path d="M18 5l-9 7 9 7zM6 5v14" fill="currentColor"/>',
   go: '<path d="M9 5l7 7-7 7"/>', ear: '<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/>',
   stats: '<path d="M5 19v-6M12 19V5M19 19v-9"/>',
+  retry: '<path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>',
 }
 export const Icon = ({ n, s = 24 }: { n: string; s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0" dangerouslySetInnerHTML={{ __html: P[n]! }} />

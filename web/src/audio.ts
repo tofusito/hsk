@@ -2,13 +2,19 @@
 import { useSyncExternalStore } from 'react'
 import { isMute } from './prefs'
 
+export type AudioError = { kind: 'blocked' | 'load'; target: string } | undefined
+
 const el = new Audio()
 const blobs = new Map<string, Promise<string>>()
 let key = '', wait = 0, queue = '', run = 0
+let busy = ''
+let err: AudioError
 const subs = new Set<() => void>()
 const tell = () => subs.forEach(f => f())
 const set = (k: string) => { if (k !== key) { key = k; tell() } }
 const line = (k: string) => { if (k !== queue) { queue = k; tell() } }
+const setBusy = (k: string) => { if (k !== busy) { busy = k; tell() } }
+const setErr = (e: AudioError) => { if (err?.kind !== e?.kind || err?.target !== e?.target) { err = e; tell() } }
 const listen = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 
 export function load(file: string): Promise<string> {
@@ -28,10 +34,12 @@ const SLOW = .72
 export const slow = (file: string) => file + '*'
 
 /** Resolves true when it played to the end, false when stopped, replaced or refused. */
-async function play(id: string, src: string | Promise<string>, rate = 1): Promise<boolean> {
+async function play(id: string, src: string | Promise<string>, rate = 1, errTarget = id): Promise<boolean> {
   if (isMute()) return false
   const mine = ++wait
   el.pause()
+  setErr(undefined)
+  setBusy(id)
   set(id)
   try {
     const url = await src
@@ -40,8 +48,15 @@ async function play(id: string, src: string | Promise<string>, rate = 1): Promis
     el.preservesPitch = true
     el.playbackRate = rate
     await el.play()
-  } catch {
-    if (mine === wait) set('')
+    if (mine === wait) setBusy('')
+  } catch (e) {
+    if (mine === wait) {
+      setBusy('')
+      set('')
+      const name = e instanceof Error ? e.name : ''
+      // NotAllowedError means the browser blocked automatic playback until a user tap.
+      setErr({ kind: name === 'NotAllowedError' ? 'blocked' : 'load', target: errTarget })
+    }
     return false
   }
   return new Promise(done => {
@@ -55,22 +70,25 @@ async function play(id: string, src: string | Promise<string>, rate = 1): Promis
     el.addEventListener('ended', yes); el.addEventListener('pause', no)
   })
 }
-const file = (f: string, slowly: boolean) => play(slowly ? slow(f) : f, load(f), slowly ? SLOW : 1)
-export const playFile = (f: string, slowly = false) => { run++; line(''); return file(f, slowly) }
+const file = (f: string, slowly: boolean, errTarget?: string) => play(slowly ? slow(f) : f, load(f), slowly ? SLOW : 1, errTarget ?? f)
+export const playFile = (f: string, slowly = false) => { run++; line(''); return file(f, slowly, f) }
 /** One after another with a breath between them, under one name. Anything else that plays cuts it. */
 export async function playList(id: string, files: string[], slowly = false) {
   const mine = ++run
   line(slowly ? slow(id) : id)
   for (const f of files) {
-    if (!await file(f, slowly) || mine !== run) break
+    if (!await file(f, slowly, id) || mine !== run) break
     await new Promise(r => setTimeout(r, 350))
     if (mine !== run) return
   }
   if (mine === run) line('')
 }
-export const stop = () => { run++; wait++; el.pause(); line(''); set('') }
+export const stop = () => { run++; wait++; el.pause(); setBusy(''); line(''); set('') }
+export const clearAudioError = () => setErr(undefined)
 export const position = () => el.currentTime
 export const usePlaying = () => useSyncExternalStore(listen, () => key)
+export const useAudioBusy = () => useSyncExternalStore(listen, () => busy)
+export const useAudioError = () => useSyncExternalStore(listen, () => err)
 /** Name of the list that is playing. */
 export const useQueue = () => useSyncExternalStore(listen, () => queue)
 

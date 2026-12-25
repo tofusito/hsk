@@ -5,6 +5,7 @@ export type Skill = 'form' | 'listen' | 'vocab'
 const STEP: Record<string, [Skill, number] | undefined> = {
   gap: ['form', 0], build: ['form', 1], turn: ['form', 2],
   phrase: ['listen', 0], said: ['listen', 0], hgap: ['listen', 1], hbuild: ['listen', 2],
+  ask: ['listen', 0], reply: ['listen', 1],
   hear: ['vocab', 0], pick: ['vocab', 0], scene: ['vocab', 0], use: ['vocab', 1], which: ['form', 1],
   // no longer dealt, but still in the list of answers
   words: ['listen', 0],
@@ -23,7 +24,7 @@ export const level = (list: Iterable<Answer>) => inOrder(list).reduce(rate, STAR
 const MIN = 60_000, DAY = 86_400_000
 /** Wait after reaching each box. Box 0 is a failed answer: back in ten minutes. */
 export const WAIT = [10 * MIN, DAY, 3 * DAY, 7 * DAY, 16 * DAY, 35 * DAY, 90 * DAY]
-export const KNOWN = 2
+export const KNOWN = 3
 
 export function step(c: Card | undefined, a: Answer): Card {
   const old = c ?? { box: 0, due: 0, n: 0, fails: 0, last: '', next: {} }
