@@ -252,12 +252,18 @@ const without = (kinds: string[], ...drop: (string | undefined)[]) => { const re
 /** The sentence of a grammar exercise has already been in the round. */
 const shown = (x: { t: Topic }, kind: string, seen: ReadonlySet<string>) => { const e = x.t.exercises[Number(kind.slice(1))]!; return 'ask' in e && seen.has(e.ask) }
 
-export type Options = { size?: number; mute?: boolean; level?: Level; all?: Topic[] }
-export function round(topics: Topic[], cards: Map<string, Card>, now: number, r: Rnd, { size = 10, mute = false, level = START, all = topics }: Options = {}): Ex[] {
+export type Options = { size?: number; mute?: boolean; level?: Level; all?: Topic[]; recent?: ReadonlySet<string>; turns?: Map<string, number> }
+export function round(topics: Topic[], cards: Map<string, Card>, now: number, r: Rnd, { size = 10, mute = false, level = START, all = topics, recent, turns: seedTurns }: Options = {}): Ex[] {
   const pool = topics.flatMap(t => concepts(t).map(x => ({ ...x, t, topic: t.id })))
   type Row = typeof pool[number]
-  const by = new Map(pool.map(x => [x.c, x])), used = new Set<string>(), turns = new Map<string, number>()
-  const take = (list: Row[], n: number, fresh: number) => n > 0 ? choose(list.filter(x => !used.has(x.c)), cards, now, n, r, fresh, turns).map(c => { used.add(c); return by.get(c)! }) : []
+  const by = new Map(pool.map(x => [x.c, x])), used = new Set<string>(), turns = new Map(seedTurns)
+  const take = (list: Row[], n: number, fresh: number) => {
+    if (n <= 0) return []
+    const avail = list.filter(x => !used.has(x.c))
+    const cool = recent?.size ? avail.filter(x => !recent.has(x.c)) : avail
+    const picked = choose(cool.length >= n ? cool : avail, cards, now, n, r, fresh, turns)
+    return picked.map(c => { used.add(c); return by.get(c)! })
+  }
   const order = Array.from({ length: size }, (_, i) => (mute ? QUIET : ROUND)[i % 10]!), count = (f: Family) => order.filter(x => x === f).length
   /** A sentence is seen once in a round, whatever the question. */
   const seen = new Set<string>()

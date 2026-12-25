@@ -63,3 +63,62 @@ export function choose(all: { c: string; tier: number; topic: string }[], cards:
   }
   return mix(out)
 }
+
+/** Local calendar day key (YYYY-MM-DD) for daily review counts and streaks. */
+export function dayKey(ms: number): string {
+  const d = new Date(ms)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+export type TopicStats = {
+  id: string; total: number; mastered: number; learning: number; fresh: number; due: number
+  answered: number; right: number; lastAt?: number
+}
+export type DayStat = { day: string; total: number; right: number }
+export type Progress = {
+  today: number; todayRight: number; streak: number; days: DayStat[]
+  total: number; mastered: number; learning: number; due: number
+  byTopic: Map<string, TopicStats>
+}
+
+/** Daily activity, streak and per-topic mastery derived from the shared answer log. */
+export function summarize(list: { id: string; concepts: string[] }[], answers: Iterable<Answer>, cards: Map<string, Card>, now: number): Progress {
+  const byDay = new Map<string, DayStat>()
+  const topicAns = new Map<string, { answered: number; right: number; lastAt?: number }>()
+  for (const a of answers) {
+    const dk = dayKey(a.at), cur = byDay.get(dk) ?? { day: dk, total: 0, right: 0 }
+    cur.total++; if (a.ok) cur.right++
+    byDay.set(dk, cur)
+    const tid = a.c.split(':')[0]
+    if (tid) {
+      const t = topicAns.get(tid) ?? { answered: 0, right: 0 }
+      t.answered++; if (a.ok) t.right++; if (!t.lastAt || a.at > t.lastAt) t.lastAt = a.at
+      topicAns.set(tid, t)
+    }
+  }
+  const todayDk = dayKey(now), todayStat = byDay.get(todayDk)
+  const days: DayStat[] = []
+  for (let i = 13; i >= 0; i--) {
+    const dk = dayKey(now - i * DAY)
+    days.push(byDay.get(dk) ?? { day: dk, total: 0, right: 0 })
+  }
+  // Consecutive active days up to today (or yesterday if nothing answered yet today).
+  let streak = 0, offset = todayStat?.total ? 0 : 1
+  while (byDay.get(dayKey(now - offset * DAY))?.total) { streak++; offset++ }
+
+  const byTopic = new Map<string, TopicStats>()
+  let total = 0, mastered = 0, learning = 0, due = 0
+  for (const t of list) {
+    let m = 0, l = 0, f = 0, d = 0
+    for (const c of t.concepts) {
+      const card = cards.get(c)
+      if (!card) { f++; continue }
+      if (card.box >= KNOWN) m++; else l++
+      if (card.due <= now) d++
+    }
+    const ta = topicAns.get(t.id)
+    byTopic.set(t.id, { id: t.id, total: t.concepts.length, mastered: m, learning: l, fresh: f, due: d, answered: ta?.answered ?? 0, right: ta?.right ?? 0, lastAt: ta?.lastAt })
+    total += t.concepts.length; mastered += m; learning += l; due += d
+  }
+  return { today: todayStat?.total ?? 0, todayRight: todayStat?.right ?? 0, streak, days, total, mastered, learning, due, byTopic }
+}

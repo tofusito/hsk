@@ -9,7 +9,14 @@ let db: IDBDatabase | undefined
 const rows = new Map<string, Row>()
 export let cards = new Map<string, Card>()
 export let level = START
-const replay = () => { cards = fold(rows.values()); level = levelOf(rows.values()) }
+let rev = 0, cache: { rev: number; answers: Answer[]; cards: Map<string, Card> } = { rev: -1, answers: [], cards }
+const dataSubs = new Set<() => void>()
+const notifyData = () => { rev++; dataSubs.forEach(f => f()) }
+const replay = () => { cards = fold(rows.values()); level = levelOf(rows.values()); notifyData() }
+export const useProgressData = () => useSyncExternalStore(
+  f => { dataSubs.add(f); return () => { dataSubs.delete(f) } },
+  () => cache.rev === rev ? cache : (cache = { rev, answers: [...rows.values()], cards }),
+)
 let since = 0
 export type Status = { pending: number; sync: 'ok' | 'off' | 'error' | 'login'; audio: number; total: number }
 let status: Status = { pending: 0, sync: 'off', audio: 0, total: 0 }
@@ -47,6 +54,7 @@ export function answer(c: string, k: string, ok: boolean) {
   rows.set(a.id, a)
   cards = new Map(cards).set(c, step(cards.get(c), a))
   level = rate(level, a)
+  notifyData()
   save([a])
   put({ pending: pending().length })
   clearTimeout(timer)

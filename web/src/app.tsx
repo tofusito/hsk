@@ -1,13 +1,15 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from './art'
 import { playFile, stop } from './audio'
-import { Book, Login } from './book'
+import { Book } from './book'
 import { Build, Choose, Mute, Scene, useOpening } from './play'
-import { flipMute, isMute, useMute } from './prefs'
+import { flipMute, isMute } from './prefs'
+import { Progress } from './progress'
 import { adapt, concepts, make, retry, round, type Ex } from './round'
 import { Sheet } from './sheet'
-import { answer, cards, level, sync, topics, useStatus } from './store'
+import { dayKey } from './srs'
+import { answer, cards, level, sync, topics, useProgressData } from './store'
 import { Meaning } from './tap'
 import { renew } from './update'
 
@@ -36,21 +38,6 @@ function Stage({ s, onDone, onNext }: { s: Step; onDone: () => void; onNext: (ok
   </motion.section>
 }
 
-function End({ list, again, book }: { list: { e: Ex; ok: boolean }[]; again: () => void; book: () => void }) {
-  const good = list.filter(x => x.ok).length, bad = list.filter(x => !x.ok), st = useStatus(), mute = useMute()
-  return <motion.section className="panel" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .35, ease: [.23, 1, .32, 1] }}>
-    <div className="panel-in"><div className="page">
-      <div className="flex flex-1 flex-col justify-center py-6 text-center">
-        <h1 className="text-[34px] leading-[42px]">{bad.length ? `${good} de ${list.length} a la primera` : 'Ronda limpia'}</h1>
-        <p className="mt-2 text-[17px] leading-6 text-mute">{bad.length ? 'Lo que ha fallado vuelve en unos minutos.' : 'Todo a la primera. Tardará unos días en volver.'}</p>
-        {bad.length > 0 && <ul className="mt-8 border-t border-line text-left">{bad.slice(0, 4).map(({ e }) => <li key={e.c} className="border-b border-line">{!e.answer ? <p className="flex min-h-14 flex-col justify-center py-2 leading-6"><span className="text-mute">{e.kind === 'choose' && e.es}</span><b className="font-semibold">{e.kind === 'choose' && e.opts[e.right]!.es}</b></p> : <button type="button" disabled={mute} onClick={() => void playFile(e.answer!.a)} className="press flex min-h-14 w-full items-center gap-3 text-left"><span className="min-w-0 flex-1"><b className="font-semibold">{e.answer!.py}</b> <span className="text-mute">{e.answer!.es}</span></span>{!mute && <Icon n="sound" s={20} />}</button>}</li>)}</ul>}
-      </div>
-      <div>{st.sync === 'login' && <p className="mb-4 text-center text-[15px] leading-6 text-mute"><Login /></p>}<button type="button" autoFocus className="press go" onClick={again}>Otra ronda</button>
-        <button type="button" className="press mt-2 h-12 w-full rounded-full text-[17px] text-mute" onClick={book}>Abrir el temario</button></div>
-    </div></div>
-  </motion.section>
-}
-
 const rnd = Math.random
 /** Test builds only: #101:kafei/scene,101:nihao/hear deals exactly those exercises. */
 const forced = (): Step[] | undefined => {
@@ -61,16 +48,52 @@ const forced = (): Step[] | undefined => {
   })
 }
 const scope = (topic?: string) => topic ? topics.filter(t => t.id === topic) : topics
-const deal = (topic?: string): Step[] => forced() ?? round(scope(topic), cards, Date.now(), rnd, { mute: isMute(), level, all: topics }).map(e => ({ e }))
+const isForced = () => Boolean(import.meta.env.VITE_TEST && location.hash)
 
 export function App() {
-  const [only, setOnly] = useState<string>(), [steps, setSteps] = useState(() => deal()), [at, setAt] = useState(0), [run, setRun] = useState(0)
-  const [log, setLog] = useState<{ e: Ex; ok: boolean }[]>([]), [book, setBook] = useState(false)
-  const start = (topic?: string) => { if (!topic && renew()) return; setOnly(topic); setSteps(deal(topic)); setAt(0); setLog([]); setRun(n => n + 1); setBook(false) }
+  const turns = useRef(new Map<string, number>())
+  const recent = useRef<string[]>([])
+  const batch = useCallback((topic?: string): Step[] => {
+    const f = forced()
+    if (f) return f
+    const nextBatch = round(scope(topic), cards, Date.now(), rnd, { mute: isMute(), level, all: topics, recent: new Set(recent.current), turns: turns.current })
+    for (const e of nextBatch) {
+      turns.current.set(e.topic, (turns.current.get(e.topic) ?? 0) + 1)
+      recent.current.push(e.c)
+    }
+    if (recent.current.length > 24) recent.current.splice(0, recent.current.length - 24)
+    return nextBatch.map(e => ({ e }))
+  }, [])
+
+  const [only, setOnly] = useState<string>()
+  const [steps, setSteps] = useState<Step[]>(() => batch())
+  const [at, setAt] = useState(0)
+  const [run, setRun] = useState(0)
+  const [view, setView] = useState<'play' | 'book' | 'progress'>('play')
+  const { answers } = useProgressData()
+
+  const today = useMemo(() => {
+    const dk = dayKey(Date.now())
+    return answers.filter(a => dayKey(a.at) === dk).length
+  }, [answers])
+
+  const start = (topic?: string) => {
+    if (!topic && renew()) return
+    turns.current = new Map()
+    recent.current = []
+    setOnly(topic)
+    setSteps(batch(topic))
+    setAt(0)
+    setRun(n => n + 1)
+    setView('play')
+  }
+  const backToPlay = () => { if (!only && renew()) return; setView('play') }
+
   const s = steps[at], answered = useRef(false)
   const settle = useCallback(() => { answered.current = true }, [])
   useEffect(() => { answered.current = false }, [at, run])
-  /** What is already answered stays; the rest of the round moves to the other mode. */
+
+  /** What is already answered stays; the rest of the queue moves to the other mode. */
   const flip = () => {
     stop(); flipMute()
     const mute = isMute(), from = mute && !answered.current ? at : at + 1
@@ -78,23 +101,42 @@ export function App() {
     if (from === at && rest[0]?.e !== s?.e) setRun(n => n + 1)
     setSteps([...steps.slice(0, from), ...rest])
   }
+
   const next = (ok: boolean) => {
     if (!s) return
-    if (!s.again) setLog(l => [...l, { e: s.e, ok }])
-    if (!ok && !s.again) setSteps(l => [...l, { e: retry(topics, s.e, rnd, isMute()), again: true }])
-    if (at + 1 >= steps.length && (ok || s.again)) void sync()
-    setAt(at + 1)
+    const nextAt = at + 1
+    let queue = steps
+    if (!ok && !s.again) {
+      const rep: Step = { e: retry(topics, s.e, rnd, isMute()), again: true }
+      const pos = Math.min(at + 4, queue.length)
+      queue = [...queue.slice(0, pos), rep, ...queue.slice(pos)]
+    }
+    if (!isForced() && nextAt + 3 >= queue.length) {
+      queue = [...queue, ...batch(only)]
+    }
+    if (nextAt % 10 === 0) void sync()
+    setSteps(queue)
+    setAt(nextAt)
   }
-  if (book) return <><Book close={() => setBook(false)} practise={start} /><Meaning /></>
+
+  if (view === 'book') return <><Book close={backToPlay} practise={start} /><Meaning /></>
+  if (view === 'progress') return <><Progress close={backToPlay} practise={start} /><Meaning /></>
+
+  const topicLabel = only ? `Tema ${Number(only.slice(1))}` : undefined
   return <main className="flex h-dvh flex-col overflow-hidden">
     <div className="topbar">
-      {only && <button type="button" aria-label="Volver al surtido" className="round size-11" onClick={() => start()}><Icon n="close" s={26} /></button>}
-      <div className="h-1 flex-1 overflow-hidden rounded-full bg-ink/12" role="progressbar" aria-label="Ronda" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={at}><b className="fill block h-full rounded-full bg-ink" style={{ transform: `scaleX(${at / steps.length})` }} /></div>
+      {only && <button type="button" aria-label="Volver a todos los temas" className="round size-11" onClick={() => start()}><Icon n="close" s={26} /></button>}
+      <button type="button" onClick={() => { stop(); setView('progress') }} className="press flex min-w-0 flex-1 items-center gap-2 rounded-full py-1.5 text-left">
+        <span className="truncate text-[15px] font-semibold text-ink tabular-nums">
+          {topicLabel ? `${topicLabel} · Hoy ${today}` : `Hoy ${today}`}
+        </span>
+      </button>
+      <button type="button" aria-label="Progreso" className="round size-11" onClick={() => { stop(); setView('progress') }}><Icon n="stats" s={24} /></button>
       <Mute flip={flip} />
-      <button type="button" aria-label="Temario" className="round size-11" onClick={() => setBook(true)}><Icon n="book" s={27} /></button>
+      <button type="button" aria-label="Temario" className="round size-11" onClick={() => { stop(); setView('book') }}><Icon n="book" s={27} /></button>
     </div>
     <AnimatePresence mode="wait" initial={false}>
-      {s ? <Stage key={`${run}-${at}`} s={s} onDone={settle} onNext={next} /> : <End key="end" list={log} again={() => start(only)} book={() => setBook(true)} />}
+      {s && <Stage key={`${run}-${at}`} s={s} onDone={settle} onNext={next} />}
     </AnimatePresence>
     <Meaning />
   </main>

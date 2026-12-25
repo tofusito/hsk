@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { adapt, concepts, isWord, kindsOf, make, readable, retry, round, type Ex } from './round'
-import { choose, fold, level, START, WAIT, type Answer } from './srs'
+import { choose, fold, level, START, summarize, WAIT, type Answer } from './srs'
 import { merge } from './packs'
 import { mark, plain, words, type Part, type Topic } from './types'
 
@@ -165,4 +165,43 @@ test('with thirty topics none is forgotten: a week of rounds reaches all of them
   const all = course(30), log: Answer[] = [], r = rng(11)
   for (let k = 0; k < 6; k++) for (const c of choose(all, fold(log), T0 + k * DAY, 10, r)) log.push(a(T0 + k * DAY + log.length, true, c, String(log.length)))
   expect(spread(log.map(x => x.c))).toBeGreaterThan(24)
+})
+
+test('infinite review batches cover all 15 topics without immediate repeats', () => {
+  const r = rng(42), turns = new Map<string, number>(), recent = new Set<string>()
+  const b1 = round(open, new Map(), T0, r, { all: open, turns, recent })
+  for (const e of b1) { turns.set(e.topic, (turns.get(e.topic) ?? 0) + 1); recent.add(e.c) }
+  const b2 = round(open, new Map(), T0 + 1000, r, { all: open, turns, recent })
+  expect(b1.length).toBe(10)
+  expect(b2.length).toBe(10)
+  expect(new Set([...b1, ...b2].map(e => e.topic)).size).toBe(15)
+  expect(b2.filter(e => recent.has(e.c))).toEqual([])
+})
+
+test('progress summary computes today count, streak, 14-day history and per-topic states', () => {
+  const list = [
+    { id: '101', concepts: ['101:a', '101:b', '101:c'] },
+    { id: '102', concepts: ['102:a', '102:b'] },
+  ]
+  const now = new Date(2026, 11, 25, 18, 0, 0).getTime()
+  const log: Answer[] = [
+    { id: '1', at: now - 2 * DAY, c: '101:a', k: 'build', ok: true },
+    { id: '2', at: now - 1 * DAY, c: '101:b', k: 'phrase', ok: false },
+    { id: '3', at: now - 1000, c: '102:a', k: 'words', ok: true },
+    { id: '4', at: now, c: '101:b', k: 'phrase', ok: false },
+  ]
+  const s = summarize(list, log, fold(log), now)
+  expect(s.today).toBe(2)
+  expect(s.todayRight).toBe(1)
+  expect(s.streak).toBe(3)
+  expect(s.days.length).toBe(14)
+  expect(s.days.at(-1)!.total).toBe(2)
+  expect(s.days.at(-2)!.total).toBe(1)
+  expect(s.days.at(-3)!.total).toBe(1)
+  expect(s.byTopic.get('101')).toMatchObject({ total: 3, mastered: 1, learning: 1, fresh: 1, answered: 3, right: 1 })
+  expect(s.byTopic.get('102')).toMatchObject({ total: 2, mastered: 1, learning: 0, fresh: 1, due: 0, answered: 1, right: 1 })
+  // Yesterday streak still counts before the first answer today
+  const sYesterday = summarize(list, log.slice(0, 2), fold(log.slice(0, 2)), now)
+  expect(sYesterday.today).toBe(0)
+  expect(sYesterday.streak).toBe(2)
 })
