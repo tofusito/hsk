@@ -7,11 +7,15 @@ history = subprocess.run(["git", "log", "--all", "--name-only", "--format="], ca
 bad += [f"{f}: private path" for f in {*files, *history} if re.match(r"(private|cache|entrega)/", f) or re.search(r"\.(pdf|db|env|pem|key)$", f)]
 SECRET = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_\w{30}|github_pat_\w{20}|sk-[\w-]{20}|AKIA[0-9A-Z]{16}|(?i:password|secret|token)\s*[=:]\s*['\"][^'\"]{8}")
 MAIL = re.compile(r"[\w.+-]+@[\w-]+\.(?:com|es|net|org|dev)\b")
+REVIEWED_VIDEOS = {
+    "docs/demo.mp4": "b2ac01b72785fb48676e247264b69fc1bdf538888d7919949afa67861a9f34f6",
+    "docs/trailer.mp4": "2f7d68c1035ac8df1227fea5d03cabbe52b17a6280ce49676571de348a15d9ac",
+}
 text = {}
 for f in files:
-    if f == "docs/demo.mp4":
+    if f in REVIEWED_VIDEOS:
         with open(f, "rb") as video:
-            if hashlib.sha256(video.read()).hexdigest() != "b2ac01b72785fb48676e247264b69fc1bdf538888d7919949afa67861a9f34f6":
+            if hashlib.sha256(video.read()).hexdigest() != REVIEWED_VIDEOS[f]:
                 bad.append(f"{f}: review the new recording before publishing")
         continue
     if f.endswith((".mp3", ".png")): continue
