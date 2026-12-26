@@ -1,5 +1,5 @@
 """Run before every push: nothing private, no secret and no personal address in the files git would publish."""
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..")); os.chdir(ROOT)
 bad = []
 files = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], capture_output=True, text=True, check=True).stdout.split("\n")[:-1]
@@ -9,6 +9,11 @@ SECRET = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_\w{30}|github_pat_
 MAIL = re.compile(r"[\w.+-]+@[\w-]+\.(?:com|es|net|org|dev)\b")
 text = {}
 for f in files:
+    if f == "docs/demo.mp4":
+        with open(f, "rb") as video:
+            if hashlib.sha256(video.read()).hexdigest() != "b2ac01b72785fb48676e247264b69fc1bdf538888d7919949afa67861a9f34f6":
+                bad.append(f"{f}: review the new recording before publishing")
+        continue
     if f.endswith((".mp3", ".png")): continue
     text[f] = open(f, encoding="utf-8").read()
     bad += [f"{f}: looks like a secret" for _ in SECRET.findall(text[f])]

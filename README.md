@@ -1,17 +1,41 @@
-# HSK
+# HSK 1 · Mandarin practice for Spanish speakers
 
-Continuous Chinese practice with four modes. Start with a mix or focus on listening, grammar or sentence building across the course or within one topic.
+I’m Manu. I built this app for the few minutes I have each day to practise Chinese on my phone. I wanted to hear a question, see if I could answer it, then check what I missed in Spanish.
 
-- **Listen for meaning.** Five slots in each mixed set of ten focus on listening, including conversations and choosing a reply. Replay at normal or slow speed. Silent mode switches to reading.
-- **Learn from mistakes.** Compare your answer with the correction, tap words for Spanish meanings and try again a few questions later. No microphone required.
-- **Practise over time.** The app schedules reviews from your answer history. A single correct answer no longer counts as mastery.
-- **Track progress.** Check daily activity and revisit individual topics without ending a session.
-- **Pinyin first**, characters small underneath.
-- **Tones as strokes you can see**, following the voice, including the changes between neighbouring syllables.
-- **Light**: the server only hands out files, and slow speed is the same recording stretched on the device.
-- **Works offline** and installs on a phone or tablet. Progress is shared between devices through your own server.
+**I’m still working through HSK 1 myself, so please be patient with me.** If a tone sounds off, a translation feels strange or two answers look right, [open an issue](https://github.com/tofusito/hsk/issues/new). The topic number and the phrase are enough. Spanish or English is fine.
 
-The interface and the explanations are in Spanish.
+[Watch 26 seconds of practice with sound](https://github.com/tofusito/hsk/raw/refs/heads/main/docs/demo.mp4) · [Run it with Docker](#run-it-with-docker) · [Browse all 15 topics](#topics)
+
+| Listen | Build a sentence | Check a mistake | Review progress |
+| :---: | :---: | :---: | :---: |
+| ![Listen and choose the Spanish meaning](docs/listen.png) | ![Arrange word tiles in Mandarin](docs/build.png) | ![Compare two answers and read the rule](docs/grammar.png) | ![Daily activity and progress by topic](docs/progress.png) |
+
+## Your first session
+
+The menus and explanations are in Spanish. Coloured strokes above the pinyin show how the tones rise and fall.
+
+Start with **Mixto** for a little of everything. About half the questions focus on listening. You can stop whenever you like. A missed question comes back a few turns later.
+
+- **Oído** · Listen to a sentence or conversation and choose what it means or how to reply. Tap **Lento** to slow it down. If you mute the sound, you can practise reading instead.
+- **Gramática** · Fill a gap or choose the sentence that sounds right. After answering, tap a Chinese word for its Spanish meaning.
+- **Frases** · Put the words in order. Tap a word again to take it back.
+
+Tap **Hoy** to see how each topic is going. Choose **Repasar** to stay on one topic. The app uses your past answers to decide what to bring back next.
+
+## Run it with Docker
+
+You need Git and Docker with Compose. The recordings come with the app, so you can start without a speech service or an API key.
+
+```sh
+git clone https://github.com/tofusito/hsk.git
+cd hsk
+docker compose up -d --build
+```
+
+Open <http://127.0.0.1:8080> on the same computer. To stop the app, run `docker compose down`. Compose keeps your answers in the `data` volume.
+
+> [!IMPORTANT]
+> This is a single-user app with no built-in login. Anyone who can reach it can read and add answers. Compose limits access to your computer by default. For phone access, use HTTPS and put a sign-in page in front of the app before making it reachable.
 
 ## Topics
 
@@ -36,19 +60,6 @@ The interface and the explanations are in Spanish.
 | 15 | 你是怎么来的？ | details of the past with 是…的, full dates, meeting people |
 
 The 15 topics cover the 150 words of the classic HSK 1 list (2.0). Other levels fit in without code changes.
-
-## Run it
-
-```sh
-docker compose up -d --build
-```
-
-Open <http://127.0.0.1:8080>. To install it on a phone or use the microphone you need HTTPS.
-
-> [!IMPORTANT]
-> The app has no login. Whoever reaches the address can read and add progress. If it leaves your machine, put a sign-in in front of it (Cloudflare Access, an authenticating proxy). When that session expires the app says so and offers the way back in.
-
-Everything you have to back up is the `data` volume: one SQLite file with your answers.
 
 ## Add a topic
 
