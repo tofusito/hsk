@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+  <title>Play the HSK 1 Mandarin practice trailer, 27 seconds</title>
+  <rect width="1200" height="420" rx="32" fill="#102f29"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="bold">
+    <text x="64" y="78" fill="#d1fa76" font-size="25" letter-spacing="4">HSK 1  /  MANDARIN</text>
+    <text x="60" y="184" fill="#f6f2e7" font-size="86">What did</text>
+    <text x="60" y="276" fill="#d1fa76" font-size="100" font-family="Georgia, serif" font-style="italic">you hear?</text>
+    <text x="66" y="361" fill="#f6f2e7" font-size="30">Watch the trailer   ·   0:27</text>
+  </g>
+  <g fill="none" stroke-width="12" stroke-linecap="round">
+    <path stroke="#ff704f" d="M578 202v16m22-41v66m22-91v116m22-82v48m22-110v172m22-218v264m22-208v152m22-118v84m22-66v48m22-73v98"/>
+    <path stroke="#d1fa76" d="M978 178v64m22-110v156m22-196v236m22-163v90m22-119v148m22-112v76m22-58v40m22-26v12"/>
+  </g>
+  <circle cx="877" cy="210" r="96" fill="#d1fa76"/>
+  <path d="M852 165l72 45-72 45Z" fill="#102f29" stroke="#102f29" stroke-width="8" stroke-linejoin="round"/>
+</svg>

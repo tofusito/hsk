@@ -1,10 +1,12 @@
 # HSK 1 · Mandarin practice for Spanish speakers
 
+[![Play the HSK 1 trailer with sound (27 seconds)](docs/trailer-cover.svg)](https://github.com/tofusito/hsk/raw/refs/heads/main/docs/trailer.mp4)
+
 I’m Manu. I built this app for the few minutes I have each day to practise Chinese on my phone. I wanted to hear a question, see if I could answer it, then check what I missed in Spanish.
 
 **I’m still working through HSK 1 myself, so please be patient with me.** If a tone sounds off, a translation feels strange or two answers look right, [open an issue](https://github.com/tofusito/hsk/issues/new). The topic number and the phrase are enough. Spanish or English is fine.
 
-**[Watch the 27-second trailer](https://github.com/tofusito/hsk/raw/refs/heads/main/docs/trailer.mp4)** · [See a practice session](https://github.com/tofusito/hsk/raw/refs/heads/main/docs/demo.mp4) · [Run it with Docker](#run-it-with-docker) · [Browse all 15 topics](#topics)
+[See a practice session](https://github.com/tofusito/hsk/raw/refs/heads/main/docs/demo.mp4) · [Run it with Docker](#run-it-with-docker) · [Browse all 15 topics](#topics)
 
 | Listen | Build a sentence | Check a mistake | Review progress |
 | :---: | :---: | :---: | :---: |
