@@ -6,7 +6,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 })()))
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url)
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.startsWith('/cdn-cgi/')) return
   if (u.pathname.startsWith('/content/')) return e.respondWith(fresh(e.request))
   if (u.pathname.startsWith('/audio/')) return e.respondWith(caches.match(u.pathname).then(r => r || fetch(e.request)))
   const page = e.request.mode === 'navigate'
